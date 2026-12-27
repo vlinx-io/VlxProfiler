@@ -1,0 +1,73 @@
+/*
+ * Example of running a performance regression gate with the Gradle plugin.
+ * Targets the same code and the same two rules as pom.xml in this directory.
+ *
+ * Usage:
+ *   gradle vlxSaveBaseline      Save an initial baseline (required on first run)
+ *   gradle vlxCheck             Run the check; fails the build if a threshold is exceeded
+ *
+ * The plugin is resolved from the local Maven repository, so first run the following
+ * in the repository root:
+ *   mvn -pl vlx-gate,vlx-gradle-plugin -am install -DskipTests
+ */
+
+buildscript {
+    repositories {
+        mavenLocal()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'io.vlinx.profiler:vlx-gradle-plugin:1.0.0'
+    }
+}
+
+apply plugin: 'java'
+apply plugin: 'io.vlinx.profiler'
+
+repositories {
+    mavenLocal()
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+test {
+    useJUnitPlatform()
+    // Always run the test JVM headless: nothing in this project needs a GUI.
+    jvmArgs '-Djava.awt.headless=true'
+}
+
+vlxProfiler {
+    // Instrumentation mode: invocation counts are exact and durations are measured on
+    // every method entry/exit. Sampling does not fit here because the target sleeps each
+    // round; while sleeping the thread is off-CPU, so CPU sampling misses the dominant
+    // portion of elapsed time we want to guard.
+    mode = 'instrument'
+    instrumentFilter = 'profiled:com.example.cigate'
+    baselineFile = file('.vlx/gradle-baseline.vlxsnap')
+
+    // Allow up to 80% drift above baseline. Empirically, consecutive unmodified runs drift
+    // by a few percent, reaching 26.8% under concurrent builds on the same host, while the
+    // intentional regression adds 200%. Re-measure when moving to a different machine.
+    driftPercent = 80.0
+
+    rule {
+        it.method = 'com.example.cigate.PriceEngine.revalue'
+        it.metric = 'total'
+        it.note = 'Revaluation is on the service critical path; slowdowns directly impact users'
+    }
+    rule {
+        it.method = 'com.example.cigate.PriceEngine.revalue'
+        it.metric = 'count'
+        it.driftPercent = 0.0
+        it.note = 'Invocation counts are exact under instrumentation, so zero increase is allowed -- an extra call means an added loop'
+    }
+}

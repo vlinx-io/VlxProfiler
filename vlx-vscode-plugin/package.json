@@ -1,0 +1,148 @@
+{
+  "name": "vlx-profiler",
+  "displayName": "vlx Profiler",
+  "description": "Attach the vlx profiling agent to Java applications in VS Code, inspect CPU Hot Spots after execution, and jump directly to method declarations.",
+  "version": "1.0.0",
+  "publisher": "vlinx",
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Debuggers",
+    "Other"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onDebugResolve:java"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "vlx.armLaunch",
+        "title": "vlx: Attach Agent on Next Launch",
+        "category": "vlx"
+      },
+      {
+        "command": "vlx.copyVmArgs",
+        "title": "vlx: Copy Agent VM Arguments",
+        "category": "vlx"
+      },
+      {
+        "command": "vlx.showHotspots",
+        "title": "vlx: Open Snapshot Hot Spots",
+        "category": "vlx"
+      },
+      {
+        "command": "vlx.openInBrowser",
+        "title": "vlx: Open Snapshot in Browser",
+        "category": "vlx"
+      },
+      {
+        "command": "vlx.refreshHotspots",
+        "title": "vlx: Refresh Hot Spots",
+        "category": "vlx",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "vlx.jumpToSource",
+        "title": "vlx: Jump to Method Source",
+        "category": "vlx"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "vlxHotspots",
+          "name": "vlx Hot Spots"
+        }
+      ]
+    },
+    "menus": {
+      "commandPalette": [
+        {
+          "comment": "Only invoked when clicking a Hot Spots tree item, which passes the row argument. Hidden from the command palette because no row argument is available there.",
+          "command": "vlx.jumpToSource",
+          "when": "false"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "vlx.refreshHotspots",
+          "when": "view == vlxHotspots",
+          "group": "navigation"
+        },
+        {
+          "command": "vlx.showHotspots",
+          "when": "view == vlxHotspots",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "vlx Profiler",
+      "properties": {
+        "vlx.distDir": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the dist directory containing libvlxagent and the vlx JARs. Leave empty for automatic discovery via VLX_AGENT_HOME and parent dist/ directories."
+        },
+        "vlx.javaExecutable": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the java executable used to run vlx-cli and vlx-server. Leave empty to use JAVA_HOME or java from PATH."
+        },
+        "vlx.interval": {
+          "type": "string",
+          "default": "10ms",
+          "description": "CPU sampling interval."
+        },
+        "vlx.alloc": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also record memory allocations."
+        },
+        "vlx.locks": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also record monitor/lock contention."
+        },
+        "vlx.telemetry": {
+          "type": "boolean",
+          "default": true,
+          "description": "Also record JVM telemetries."
+        },
+        "vlx.heap": {
+          "type": "boolean",
+          "default": false,
+          "description": "Capture a heap snapshot when the profiled JVM exits."
+        },
+        "vlx.headless": {
+          "type": "boolean",
+          "default": true,
+          "description": "Pass -Djava.awt.headless=true to the target JVM. Disable when profiling GUI applications."
+        },
+        "vlx.serverPort": {
+          "type": "number",
+          "default": 19882,
+          "description": "Port for vlx-server (bound to 127.0.0.1 only)."
+        },
+        "vlx.hotspotLimit": {
+          "type": "number",
+          "default": 200,
+          "description": "Maximum number of Hot Spots rows to display."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.5.0"
+  }
+}

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Getting started example: an online store order service with eight deliberate
+  performance issues.
+
+  This is a standalone Maven project intentionally excluded from the root
+  repository <modules>. It exists for learning and side-by-side comparison;
+  including it in the main build would add an unnecessary Tomcat dependency
+  to every `mvn test`.
+
+  Build:    mvn -q -f examples/guide/pom.xml package
+  Artifact: examples/guide/target/guide-shop.jar
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>io.vlinx.profiler.guide</groupId>
+  <artifactId>guide-shop</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+
+  <name>vlx-profiler Getting Started Example: Online Store Order Service</name>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.release>17</maven.compiler.release>
+    <tomcat.version>10.1.40</tomcat.version>
+    <h2.version>2.2.224</h2.version>
+  </properties>
+
+  <dependencies>
+    <!-- Embedded Tomcat. Uses a Servlet container rather than the JDK built-in
+         HttpServer because both profilers' HTTP server probes recognize Servlets
+         to split the Call Tree by endpoint. -->
+    <dependency>
+      <groupId>org.apache.tomcat.embed</groupId>
+      <artifactId>tomcat-embed-core</artifactId>
+      <version>${tomcat.version}</version>
+    </dependency>
+    <!-- In-memory database for the N+1 query scenario; no external database required. -->
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <version>${h2.version}</version>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <finalName>guide-shop</finalName>
+    <plugins>
+      <!-- Maven 3.8 defaults to compiler plugin 3.1, which ignores maven.compiler.release and falls back to Java 5. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-shade-plugin</artifactId>
+        <version>3.6.0</version>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals><goal>shade</goal></goals>
+            <configuration>
+              <createDependencyReducedPom>false</createDependencyReducedPom>
+              <transformers>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                  <mainClass>guide.ShopApp</mainClass>
+                </transformer>
+              </transformers>
+              <filters>
+                <filter>
+                  <artifact>*:*</artifact>
+                  <excludes>
+                    <exclude>META-INF/*.SF</exclude>
+                    <exclude>META-INF/*.DSA</exclude>
+                    <exclude>META-INF/*.RSA</exclude>
+                  </excludes>
+                </filter>
+              </filters>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

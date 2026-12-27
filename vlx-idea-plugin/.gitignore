@@ -1,0 +1,10 @@
+# Gradle working directory. build/ is already ignored in the repository root .gitignore.
+.gradle/
+# Sandbox used by the IDE launched via runIde: configuration, caches, and installed plugins.
+# May contain license files copied from the local IDE and must never be committed.
+.intellijPlatform/
+
+# The Gradle wrapper JAR must be tracked in version control so fresh clones can run ./gradlew.
+# The !gradle/wrapper/*.jar rule in the root .gitignore is anchored to the repo root (because it
+# contains a slash) and does not apply here, so we re-allow it explicitly.
+!gradle/wrapper/*.jar

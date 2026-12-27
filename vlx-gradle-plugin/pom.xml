@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>io.vlinx.profiler</groupId>
+    <artifactId>vlx-profiler-parent</artifactId>
+    <version>1.0.0</version>
+  </parent>
+
+  <artifactId>vlx-gradle-plugin</artifactId>
+  <name>vlx-gradle-plugin</name>
+  <description>Gradle plugin that attaches the profiler agent to test tasks to capture a snapshot, compares it against a baseline in vlxCheck, and fails the build on regressions</description>
+
+  <properties>
+    <!--
+      Gradle does not publish its official API JAR to Maven Central; it ships the API JAR
+      only under lib/ in the Gradle distribution and resolves it locally via gradleApi().
+      dev.gradleplugins:gradle-api republishes the same API artifacts to Maven Central
+      for versions 2.14 through 8.11.1. Trade-offs and alternatives are documented in the
+      Gradle plugin section of the README.
+
+      Scope is provided because the Gradle runtime executing the build supplies these
+      classes; bundling them would conflict with Gradle's own copy.
+    -->
+    <gradle.api.version>8.10</gradle.api.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.vlinx.profiler</groupId>
+      <artifactId>vlx-gate</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>dev.gradleplugins</groupId>
+      <artifactId>gradle-api</artifactId>
+      <version>${gradle.api.version}</version>
+      <scope>provided</scope>
+    </dependency>
+  </dependencies>
+</project>

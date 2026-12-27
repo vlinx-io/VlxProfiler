@@ -1,0 +1,27 @@
+# Probe definitions for the AWT EventQueue request tracing target.
+#
+# Two probes, each with a single responsibility:
+#
+#   awtreq  -- Split probe. Opens a context upon entering AwtRequests.handle("req-3"),
+#              attributing every event recorded during its execution to req-3.
+#   awtstep -- Payload probe. Records one event when each task runs on the EDT, using
+#              the task's own label (e.g., s2@req-3, encoding its originating request).
+#
+# Verification compares the two values: a match between the request encoded in the label
+# and the recorded split context counts as propagated; a mismatch counts as misattributed;
+# a missing context counts as dropped.
+probes:
+  - name: awtreq
+    displayName: AWT Target Request
+    classes: "AwtRequests"
+    methods:
+      - method: handle
+        kind: split
+        payload: arg0
+
+  - name: awtstep
+    displayName: AWT Target Task
+    classes: "AwtSteps"
+    methods:
+      - method: work
+        payload: arg0

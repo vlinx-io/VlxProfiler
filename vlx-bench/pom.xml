@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>io.vlinx.profiler</groupId>
+    <artifactId>vlx-profiler-parent</artifactId>
+    <version>1.0.0</version>
+  </parent>
+
+  <artifactId>vlx-bench</artifactId>
+  <name>vlx-bench</name>
+  <description>Benchmark suite for measuring agent overhead</description>
+
+  <!--
+    Included in the Maven reactor solely so that benchmark Java sources compile
+    during routine builds, catching breakage immediately rather than on the day
+    someone decides to run benchmarks.
+
+    Benchmarks do not execute during default builds. A full benchmark batch takes
+    tens of minutes, so binding it to mvn test would gamble every build; run
+    vlx-bench/run.sh directly or explicitly activate the bench profile below.
+  -->
+
+  <properties>
+    <!-- No unit tests in this module; skip surefire directly to save a plugin invocation -->
+    <maven.test.skip>true</maven.test.skip>
+  </properties>
+
+  <dependencies>
+    <!-- Intentionally zero dependencies so the benchmark compiles on any machine with only a JDK. -->
+  </dependencies>
+
+  <profiles>
+    <profile>
+      <!--
+        mvn -Pbench verify runs a smoke benchmark batch (~10 minutes).
+        Pass profile selection and extra flags to run.sh via -Dbench.args; see vlx-bench/README.md.
+        Requires the native agent library under dist/ (the script reports an error if missing).
+      -->
+      <id>bench</id>
+      <properties>
+        <bench.args></bench.args>
+      </properties>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>exec-maven-plugin</artifactId>
+            <version>3.5.1</version>
+            <executions>
+              <execution>
+                <id>run-bench</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>exec</goal>
+                </goals>
+                <configuration>
+                  <executable>${project.basedir}/run.sh</executable>
+                  <commandlineArgs>${bench.args}</commandlineArgs>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+</project>

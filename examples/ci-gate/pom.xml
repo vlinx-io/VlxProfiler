@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Example project for running a performance regression gate with the Maven plugin.
+
+  Usage:
+    mvn test vlx:save-baseline      Save an initial baseline (required on first run)
+    mvn verify                      Run the check; fails the build if a threshold is exceeded
+
+  This project is standalone and not a module of the vlx-profiler reactor.
+  It depends on vlx-maven-plugin installed into the local Maven repository, so first run
+  the following in the repository root:
+    mvn -pl vlx-gate,vlx-maven-plugin -am install -DskipTests
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.example</groupId>
+  <artifactId>ci-gate-demo</artifactId>
+  <version>1.0-SNAPSHOT</version>
+  <name>ci-gate-demo</name>
+  <description>CI performance regression gate example: slow down one line and the build fails</description>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.release>21</maven.compiler.release>
+    <junit.version>5.11.3</junit.version>
+    <vlx.version>1.0.0</vlx.version>
+    <!--
+      Always run the test JVM headless: nothing in this project needs a GUI, and on macOS
+      touching AWT pops a Java icon into the Dock and interrupts the desktop session.
+
+      prepare-agent appends the agent flags to argLine, preserving these options.
+    -->
+    <argLine>-Djava.awt.headless=true</argLine>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <!-- Pin the version: Maven 3.8 defaults to 3.1, which does not understand
+             maven.compiler.release and falls back to source/target 5, failing with
+             "Source option 5 is no longer supported". -->
+        <version>3.13.0</version>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.2</version>
+        <configuration>
+          <!--
+            Use a single test JVM. Multiple forks would write snapshots to the same path,
+            silently overwriting each other so the gate evaluates only the last JVM.
+          -->
+          <forkCount>1</forkCount>
+        </configuration>
+      </plugin>
+
+      <plugin>
+        <groupId>io.vlinx.profiler</groupId>
+        <artifactId>vlx-maven-plugin</artifactId>
+        <version>${vlx.version}</version>
+        <configuration>
+          <!--
+            Instrumentation mode: invocation counts are exact and durations are measured on
+            every method entry/exit. Sampling does not fit here because the target sleeps each
+            round; while sleeping the thread is off-CPU, so CPU sampling misses the dominant
+            portion of elapsed time we want to guard.
+          -->
+          <mode>instrument</mode>
+          <instrumentFilter>profiled:com.example.cigate</instrumentFilter>
+          <baselineFile>${project.basedir}/.vlx/maven-baseline.vlxsnap</baselineFile>
+
+          <!--
+            Allow up to 80% drift above baseline. Empirically, consecutive unmodified runs drift
+            by a few percent, reaching 26.8% under concurrent builds on the same host due to
+            thread wake-up latency, while the intentional regression adds 200%. 80% leaves
+            comfortable headroom on both sides to avoid false positives while catching real
+            regressions. Re-measure when moving to a different machine.
+          -->
+          <driftPercent>80</driftPercent>
+          <rules>
+            <rule>
+              <method>com.example.cigate.PriceEngine.revalue</method>
+              <metric>total</metric>
+              <note>Revaluation is on the service critical path; slowdowns directly impact users</note>
+            </rule>
+            <rule>
+              <method>com.example.cigate.PriceEngine.revalue</method>
+              <metric>count</metric>
+              <driftPercent>0</driftPercent>
+              <note>Invocation counts are exact under instrumentation, so zero increase is allowed -- an extra call means an added loop</note>
+            </rule>
+          </rules>
+        </configuration>
+        <executions>
+          <execution>
+            <id>attach-agent</id>
+            <goals>
+              <goal>prepare-agent</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>check-regression</id>
+            <goals>
+              <goal>check</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

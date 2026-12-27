@@ -1,0 +1,4 @@
+# Compiled TypeScript output (regenerated via npm run compile)
+out/
+# Packaged extension archives
+*.vsix

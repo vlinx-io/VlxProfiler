@@ -1,0 +1,14 @@
+probes:
+  - name: swt-request
+    displayName: SWT Request
+    classes: "SwtRequests"
+    methods:
+      - method: handle
+        kind: split
+        payload: arg0
+  - name: swt-step
+    displayName: SWT Work Unit
+    classes: "SwtSteps"
+    methods:
+      - method: work
+        payload: arg0

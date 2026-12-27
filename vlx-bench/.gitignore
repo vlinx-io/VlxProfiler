@@ -1,0 +1,8 @@
+# Keep build artifacts and per-run benchmark outputs out of version control.
+# A single full benchmark batch writes over a hundred JSON files under results/,
+# which would bloat the repository; paste summary.md into reports for archival instead.
+build/
+results/
+
+# Python bytecode cache
+__pycache__/

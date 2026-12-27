@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>io.vlinx.profiler</groupId>
+  <artifactId>vlx-profiler-parent</artifactId>
+  <version>1.0.0</version>
+  <packaging>pom</packaging>
+
+  <name>vlx-profiler</name>
+  <description>JVM performance profiler</description>
+
+  <modules>
+    <module>vlx-protocol</module>
+    <!-- Zero-dependency custom probe annotation JAR added to user builds at compile time -->
+    <module>vlx-probe-api</module>
+    <!-- Bootstrap class loader bridge; must build before vlx-agent-java, which embeds it -->
+    <module>vlx-agent-boot</module>
+    <module>vlx-agent-java</module>
+    <module>vlx-snapshot</module>
+    <module>vlx-engine</module>
+    <module>vlx-server</module>
+    <module>vlx-cli</module>
+    <!-- CI regression gate; evaluation logic lives in vlx-gate, wrapped by both build plugins -->
+    <module>vlx-gate</module>
+    <module>vlx-maven-plugin</module>
+    <module>vlx-gradle-plugin</module>
+    <!-- Benchmark suite; compiled during normal builds, executed via vlx-bench/run.sh or -Pbench -->
+    <module>vlx-bench</module>
+  </modules>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    <!-- Target Java 11 on the agent side to support older profiled JVMs; analysis modules target Java 21 -->
+    <agent.release>11</agent.release>
+    <tool.release>21</tool.release>
+    <asm.version>9.7.1</asm.version>
+    <junit.version>5.11.3</junit.version>
+    <!-- Keep incremental Kotlin compilation enabled for benchmark targets and build plugins -->
+    <kotlin.compiler.incremental>true</kotlin.compiler.incremental>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>io.vlinx.profiler</groupId>
+        <artifactId>vlx-protocol</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.vlinx.profiler</groupId>
+        <artifactId>vlx-snapshot</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.vlinx.profiler</groupId>
+        <artifactId>vlx-agent-boot</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.vlinx.profiler</groupId>
+        <artifactId>vlx-engine</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.ow2.asm</groupId>
+        <artifactId>asm</artifactId>
+        <version>${asm.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.ow2.asm</groupId>
+        <artifactId>asm-commons</artifactId>
+        <version>${asm.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.junit.jupiter</groupId>
+        <artifactId>junit-jupiter</artifactId>
+        <version>${junit.version}</version>
+        <scope>test</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>3.13.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>3.5.2</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-jar-plugin</artifactId>
+          <version>3.4.2</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-shade-plugin</artifactId>
+          <version>3.6.0</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <release>${tool.release}</release>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

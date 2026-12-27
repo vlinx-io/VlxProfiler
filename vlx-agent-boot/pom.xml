@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>io.vlinx.profiler</groupId>
+    <artifactId>vlx-profiler-parent</artifactId>
+    <version>1.0.0</version>
+  </parent>
+
+  <artifactId>vlx-agent-boot</artifactId>
+  <name>vlx-agent-boot</name>
+  <description>Bootstrap class loader runtime bridge invoked by instrumented JDK classes</description>
+
+  <!--
+    This module must have zero compile-time and runtime dependencies.
+    Its classes are loaded by the bootstrap class loader, which sees only the JDK
+    and this JAR; adding any dependency would cause NoClassDefFoundError as soon
+    as an instrumented JDK method executes.
+
+    Likewise, no class name under io.vlinx.profiler.agent may appear here.
+    See BootProbeSink for how events are forwarded back to the agent side.
+    Verified at test time by ProbeBootJarTest.
+  -->
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <release>${agent.release}</release>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

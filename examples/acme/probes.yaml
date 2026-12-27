@@ -1,0 +1,22 @@
+# Custom probe definitions. Usage:
+#   -javaagent:dist/vlx-agent.jar=probefile=examples/acme/probes.yaml
+#
+# Defines two probes: one records RPC calls, and the other turns batch jobs into
+# split contexts so every RPC issued inside a job is attributed to that job.
+probes:
+  # Payload probe: records one event per RPC call, using the method name from the invocation object
+  - name: acmerpc
+    displayName: Acme RPC
+    classes: "com.acme.rpc.**"
+    methods:
+      - method: invoke
+        payload: arg0.getMethodName()
+
+  # Split probe: makes each batch job a split context so nested RPC calls are grouped under it
+  - name: batchjob
+    displayName: Batch Job
+    classes: "com.acme.job.*Job"
+    methods:
+      - method: run
+        kind: split
+        payload: this.getJobName()

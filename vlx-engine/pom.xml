@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>io.vlinx.profiler</groupId>
+    <artifactId>vlx-profiler-parent</artifactId>
+    <version>1.0.0</version>
+  </parent>
+
+  <artifactId>vlx-engine</artifactId>
+  <name>vlx-engine</name>
+  <description>Analysis engine: Call Tree aggregation, Heap Graph analysis, and snapshot comparison</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.vlinx.profiler</groupId>
+      <artifactId>vlx-snapshot</artifactId>
+    </dependency>
+    <!-- Reuse the synthetic test snapshot factory from vlx-snapshot test sources -->
+    <dependency>
+      <groupId>io.vlinx.profiler</groupId>
+      <artifactId>vlx-snapshot</artifactId>
+      <version>${project.version}</version>
+      <type>test-jar</type>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <!-- Large-heap tests synthesize a ~5 GB snapshot and take over 10 minutes;
+               cache benchmarks synthesize a ~1.5 GB snapshot. Exclude both from default
+               mvn test runs and trigger them manually via the bigheap and cacheperf profiles. -->
+          <excludedGroups>bigheap,cacheperf</excludedGroups>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+
+  <profiles>
+    <profile>
+      <!-- Run large-heap tests only: mvn -pl vlx-engine -Pbigheap test -->
+      <id>bigheap</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <excludedGroups combine.self="override"/>
+              <groups>bigheap</groups>
+              <!-- The 4 GB heap cap is the acceptance criterion itself: 100M objects must finish
+                   within this limit while spilled work arrays use direct memory and disk. -->
+              <argLine>-Xmx4g</argLine>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+
+    <profile>
+      <!-- Run analysis cache benchmarks only: mvn -pl vlx-engine -Pcacheperf test -->
+      <id>cacheperf</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <excludedGroups combine.self="override"/>
+              <groups>cacheperf</groups>
+              <!-- 30M objects exceed the disk-spill threshold so work arrays live on disk with
+                   minimal JVM heap usage. A 2 GB limit verifies cache I/O stays off-heap as well. -->
+              <argLine>-Xmx2g</argLine>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+</project>

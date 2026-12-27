@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>vlx-profiler Example Console</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div class="shell">
+    <nav class="rail" aria-label="Primary navigation">
+      <a class="brand" href="/scenarios" data-nav>
+        <span class="brand-name">Example Console</span>
+        <span class="brand-sub">vlx-profiler vs JProfiler</span>
+      </a>
+      <ul class="nav">
+        <li><a href="/scenarios" data-nav data-section="scenarios">Scenarios</a></li>
+        <li><a href="/runs" data-nav data-section="runs">Run History</a></li>
+        <li><a href="/verify" data-nav data-section="verify">Verification</a></li>
+        <li><a href="/compare" data-nav data-section="compare">Overhead</a></li>
+      </ul>
+      <div class="rail-status" id="rail-status" aria-live="polite"></div>
+    </nav>
+    <main id="app" tabindex="-1"></main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

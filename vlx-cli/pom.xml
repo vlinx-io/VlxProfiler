@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>io.vlinx.profiler</groupId>
+    <artifactId>vlx-profiler-parent</artifactId>
+    <version>1.0.0</version>
+  </parent>
+
+  <artifactId>vlx-cli</artifactId>
+  <name>vlx-cli</name>
+  <description>Command-line tools: attach, dump, export, compare</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.vlinx.profiler</groupId>
+      <artifactId>vlx-engine</artifactId>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <executions>
+          <!--
+            `vlx control` injects ControlAgent and its companion MethodTriggerNative into
+            the target JVM. That target JVM may be running on JDK 11 (the minimum version
+            supported by the agent), whereas the rest of this module is compiled for Java 21.
+            Compiling those classes for Java 21 would trigger an UnsupportedClassVersionError
+            as soon as an older target JVM loads them, producing an error several layers removed
+            from the actual "control command failed" symptom.
+
+            Exclude them from default-compile and compile them separately targeting Java 11.
+            Do not compile everything first and overwrite in a second pass: the second pass
+            would skip compilation entirely because the .class files are newer than the sources,
+            silently leaving Java 21 bytecode behind.
+          -->
+          <execution>
+            <id>default-compile</id>
+            <configuration>
+              <!-- Referenced remote helpers may still be parsed from source, but must not be implicitly compiled as Java 21. -->
+              <implicit>none</implicit>
+              <excludes>
+                <exclude>io/vlinx/profiler/cli/control/*.java</exclude>
+                <exclude>io/vlinx/profiler/cli/remote/Remote*Main.java</exclude>
+                <exclude>io/vlinx/profiler/agent/trigger/*.java</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+          <execution>
+            <id>control-agent-classes</id>
+            <phase>compile</phase>
+            <goals><goal>compile</goal></goals>
+            <configuration>
+              <release>${agent.release}</release>
+              <includes>
+                <include>io/vlinx/profiler/cli/control/*.java</include>
+                <include>io/vlinx/profiler/cli/remote/Remote*Main.java</include>
+                <include>io/vlinx/profiler/agent/trigger/*.java</include>
+              </includes>
+              <useIncrementalCompilation>false</useIncrementalCompilation>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-shade-plugin</artifactId>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals><goal>shade</goal></goals>
+            <configuration>
+              <createDependencyReducedPom>false</createDependencyReducedPom>
+              <transformers>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                  <manifestEntries>
+                    <Main-Class>io.vlinx.profiler.cli.VlxCli</Main-Class>
+                  </manifestEntries>
+                </transformer>
+              </transformers>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

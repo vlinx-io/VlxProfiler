@@ -1,0 +1,56 @@
+<!--
+  Plugin descriptor. Fields such as id, name, version, and since-build are injected by
+  Gradle's patchPluginXml task during packaging so gradle.properties remains the single
+  source of truth for versioning.
+-->
+<idea-plugin>
+  <depends>com.intellij.modules.platform</depends>
+  <!-- Provides runConfigurationExtension for attaching -agentpath and PSI for source navigation -->
+  <depends>com.intellij.java</depends>
+
+  <!--
+    Description must start with Latin characters and be at least 40 characters long to pass
+    JetBrains Plugin Verifier (verifyPlugin).
+  -->
+  <description><![CDATA[
+    Profile your Java program from inside the IDE with vlx: attach the agent to the current
+    run configuration with one click, list the CPU hot spots when the run finishes, and jump
+    from any hot method straight to its declaration in the source.<br/>
+    All the analysis is done by the <code>vlx</code> command line and <code>vlx-server</code>;
+    this plugin only calls them.
+  ]]></description>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <!-- Injects -agentpath / -javaagent into run configurations and opens the snapshot on exit -->
+    <runConfigurationExtension implementation="io.vlinx.profiler.idea.VlxRunExtension"/>
+
+    <projectConfigurable
+        id="io.vlinx.profiler.idea.settings"
+        displayName="vlx Profiler"
+        instance="io.vlinx.profiler.idea.VlxConfigurable"/>
+
+    <toolWindow id="vlx Hot Spots"
+                anchor="bottom"
+                canCloseContents="false"
+                factoryClass="io.vlinx.profiler.idea.VlxToolWindowFactory"/>
+
+    <notificationGroup id="vlx Profiler" displayType="BALLOON"/>
+  </extensions>
+
+  <actions>
+    <action id="io.vlinx.profiler.idea.ProfileRun"
+            class="io.vlinx.profiler.idea.VlxProfileRunAction"
+            text="Profile Once with vlx"
+            description="Attach the vlx agent to the current run configuration and display Hot Spots after exit">
+      <add-to-group group-id="RunMenu" anchor="last"/>
+      <keyboard-shortcut keymap="$default" first-keystroke="control alt shift P"/>
+    </action>
+
+    <action id="io.vlinx.profiler.idea.OpenSnapshot"
+            class="io.vlinx.profiler.idea.VlxOpenSnapshotAction"
+            text="Open vlx Snapshot..."
+            description="Select an existing vlx snapshot and display its Hot Spots">
+      <add-to-group group-id="RunMenu" anchor="last"/>
+    </action>
+  </actions>
+</idea-plugin>

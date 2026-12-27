@@ -1,0 +1,3 @@
+# The root .gitignore excludes *.vlxsnap so ad-hoc recordings are not committed accidentally.
+# This directory is an exception: it stores fixed binary fixtures required by compatibility tests.
+!*.vlxsnap

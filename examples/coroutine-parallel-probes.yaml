@@ -1,0 +1,14 @@
+probes:
+  - name: parallel-request
+    displayName: Parallel Wait Request
+    classes: "ParallelWaitRequests"
+    methods:
+      - method: handle
+        kind: split
+        payload: arg0
+  - name: parallel-step
+    displayName: Parallel Wait Step
+    classes: "ParallelWaitSteps"
+    methods:
+      - method: work
+        payload: arg0

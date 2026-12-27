@@ -1,0 +1,20 @@
+# Probe definitions for the concurrent cross-thread request tracing target.
+#
+# Paired with asynctrace-probes.yaml: the sequential target runs requests one after
+# another so misattribution has a clear definition; this target runs requests concurrently
+# to verify that the misattribution rate remains zero under concurrency.
+probes:
+  - name: concreq
+    displayName: Concurrent Target Request
+    classes: "ConcurrentRequests"
+    methods:
+      - method: handle
+        kind: split
+        payload: arg0
+
+  - name: concstep
+    displayName: Concurrent Target Task
+    classes: "ConcurrentSteps"
+    methods:
+      - method: work
+        payload: arg0

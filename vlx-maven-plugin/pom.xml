@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>io.vlinx.profiler</groupId>
+    <artifactId>vlx-profiler-parent</artifactId>
+    <version>1.0.0</version>
+  </parent>
+
+  <artifactId>vlx-maven-plugin</artifactId>
+  <packaging>maven-plugin</packaging>
+  <name>vlx-maven-plugin</name>
+  <description>Maven plugin that attaches the profiler agent during test execution to capture a snapshot, compares it against a baseline, and fails the build on regressions</description>
+
+  <!--
+    This plugin executes inside the consumer's Maven installation, so declare the minimum
+    supported Maven version explicitly. 3.6.3 matches the Maven Plugin API version compiled
+    against; no post-3.6.3 APIs are used. Verified against Maven 3.8.8; intermediate versions
+    between 3.6.3 and 3.8.8 have not been tested separately.
+  -->
+  <prerequisites>
+    <maven>3.6.3</maven>
+  </prerequisites>
+
+  <properties>
+    <maven.api.version>3.6.3</maven.api.version>
+    <maven.plugin.tools.version>3.15.1</maven.plugin.tools.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.vlinx.profiler</groupId>
+      <artifactId>vlx-gate</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <!--
+      The three dependencies below use provided scope because the host Maven runtime supplies
+      them. Bundling them would load duplicate maven-core classes in the consumer's Maven
+      process and cause obscure NoSuchMethodError failures far from the root cause.
+    -->
+    <dependency>
+      <groupId>org.apache.maven</groupId>
+      <artifactId>maven-plugin-api</artifactId>
+      <version>${maven.api.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.maven</groupId>
+      <artifactId>maven-core</artifactId>
+      <version>${maven.api.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.maven.plugin-tools</groupId>
+      <artifactId>maven-plugin-annotations</artifactId>
+      <version>${maven.plugin.tools.version}</version>
+      <scope>provided</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-plugin-plugin</artifactId>
+        <version>${maven.plugin.tools.version}</version>
+        <configuration>
+          <!-- Enables the 'mvn vlx:check' goal prefix on the command line -->
+          <goalPrefix>vlx</goalPrefix>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <!--
+            As an analysis-side tool, the plugin compiles targeting Java 21. This is independent
+            of the consumer project's target bytecode version: the plugin runs in Maven's JVM,
+            whereas the profiled application tests run in the separate JVM forked by Surefire.
+          -->
+          <release>${tool.release}</release>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

@@ -1,0 +1,14 @@
+probes:
+  - name: lifecycle-request
+    displayName: Coroutine Lifecycle Request
+    classes: "LifecycleRequests"
+    methods:
+      - method: handle
+        kind: split
+        payload: arg0
+  - name: lifecycle-step
+    displayName: Coroutine Lifecycle Step
+    classes: "LifecycleSteps"
+    methods:
+      - method: work
+        payload: arg0

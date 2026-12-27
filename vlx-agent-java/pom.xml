@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>io.vlinx.profiler</groupId>
+    <artifactId>vlx-profiler-parent</artifactId>
+    <version>1.0.0</version>
+  </parent>
+
+  <artifactId>vlx-agent-java</artifactId>
+  <name>vlx-agent-java</name>
+  <description>In-process Java agent for target JVMs: bytecode instrumentation, middleware probes, and request context propagation</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.vlinx.profiler</groupId>
+      <artifactId>vlx-protocol</artifactId>
+    </dependency>
+    <!--
+      Bootstrap layer. Its scope MUST be provided:
+      It is needed at compile time (BootSinkBridge implements BootProbeSink and
+      transformers reference its internal class names), but its classes must NEVER
+      be shaded directly into the agent JAR. Those classes must be loaded by the
+      bootstrap class loader; shading them into the agent JAR would create duplicate
+      classes loaded by the system/app class loader and corrupt class loader visibility.
+      Instead, maven-dependency-plugin embeds the intact boot JAR as a resource below.
+    -->
+    <dependency>
+      <groupId>io.vlinx.profiler</groupId>
+      <artifactId>vlx-agent-boot</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.ow2.asm</groupId>
+      <artifactId>asm</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.ow2.asm</groupId>
+      <artifactId>asm-commons</artifactId>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!--
+        Embed the intact bootstrap JAR inside the agent JAR as a resource.
+        At runtime, BootstrapLayer extracts it to a temporary file and passes it
+        to appendToBootstrapClassLoaderSearch, so users only need a single
+        -javaagent argument without managing a second JAR path.
+      -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.8.1</version>
+        <executions>
+          <execution>
+            <id>embed-boot-jar</id>
+            <!--
+              Bind to prepare-package rather than process-classes.
+              dependency:copy requires an already-packaged artifact file, whereas
+              `mvn test` only runs up to the test phase when vlx-agent-boot in the
+              same reactor has not been packaged yet, causing `mvn test` to fail
+              with "Artifact has not been packaged yet" (MDEP-187). Binding to
+              prepare-package skips this step during `mvn test` (tests read the
+              bootstrap .class files directly from the classpath) while ensuring
+              vlx-agent-boot is already packaged during `mvn package`.
+            -->
+            <phase>prepare-package</phase>
+            <goals><goal>copy</goal></goals>
+            <configuration>
+              <artifactItems>
+                <artifactItem>
+                  <groupId>io.vlinx.profiler</groupId>
+                  <artifactId>vlx-agent-boot</artifactId>
+                  <version>${project.version}</version>
+                  <type>jar</type>
+                  <outputDirectory>${project.build.outputDirectory}/io/vlinx/profiler/agent/boot</outputDirectory>
+                  <destFileName>vlx-agent-boot.jar</destFileName>
+                </artifactItem>
+              </artifactItems>
+              <overWriteSnapshots>true</overWriteSnapshots>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <release>${agent.release}</release>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-shade-plugin</artifactId>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals><goal>shade</goal></goals>
+            <configuration>
+              <createDependencyReducedPom>false</createDependencyReducedPom>
+              <shadedArtifactAttached>false</shadedArtifactAttached>
+              <relocations>
+                <!-- Relocate ASM to avoid version conflicts with ASM on the target application's classpath -->
+                <relocation>
+                  <pattern>org.objectweb.asm</pattern>
+                  <shadedPattern>io.vlinx.profiler.agent.shaded.asm</shadedPattern>
+                </relocation>
+              </relocations>
+              <transformers>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                  <manifestEntries>
+                    <Premain-Class>io.vlinx.profiler.agent.VlxAgent</Premain-Class>
+                    <Agent-Class>io.vlinx.profiler.agent.VlxAgent</Agent-Class>
+                    <Can-Redefine-Classes>true</Can-Redefine-Classes>
+                    <Can-Retransform-Classes>true</Can-Retransform-Classes>
+                    <Can-Set-Native-Method-Prefix>true</Can-Set-Native-Method-Prefix>
+                  </manifestEntries>
+                </transformer>
+              </transformers>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

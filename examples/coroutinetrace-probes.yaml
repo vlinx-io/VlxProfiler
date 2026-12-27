@@ -1,0 +1,27 @@
+# Probe definitions for the Kotlin coroutine request tracing target.
+#
+# Two probes, each with a single responsibility:
+#
+#   coreq  -- Split probe. Opens a context upon entering CoroutineRequests.handle("req-3"),
+#             attributing every event recorded during its execution to req-3.
+#   costep -- Payload probe. Records one event per unit of work, using the task's own
+#             label (e.g., s2@req-3, encoding its originating request).
+#
+# Verification compares the two values: a match between the request encoded in the label
+# and the recorded split context counts as propagated; a mismatch counts as misattributed;
+# a missing context counts as dropped.
+probes:
+  - name: coreq
+    displayName: Coroutine Target Request
+    classes: "CoroutineRequests"
+    methods:
+      - method: handle
+        kind: split
+        payload: arg0
+
+  - name: costep
+    displayName: Coroutine Target Task
+    classes: "CoroutineSteps"
+    methods:
+      - method: work
+        payload: arg0

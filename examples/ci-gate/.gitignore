@@ -1,0 +1,7 @@
+# Build outputs from Maven and Gradle
+target/
+build/
+.gradle/
+# Baseline snapshots are binary and generated on the fly in this demo rather than checked in.
+# In a real project, commit the baseline alongside the code so they stay paired.
+.vlx/

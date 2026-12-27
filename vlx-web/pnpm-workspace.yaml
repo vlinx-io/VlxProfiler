@@ -1,0 +1,4 @@
+# Allow esbuild install scripts so platform-specific binaries are installed for Vite builds.
+# Leaving pnpm's default placeholder unset causes pnpm install to exit with an error in fresh checkouts.
+allowBuilds:
+  esbuild: true
