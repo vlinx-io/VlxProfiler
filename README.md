@@ -1,6 +1,13 @@
 # vlx-profiler
 
+[![Built with VelaTerm](https://img.shields.io/badge/Built%20with-VelaTerm-10b981?style=flat-square)](https://github.com/vlinx-io/VelaTerm)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue?style=flat-square)](LICENSE)
+
 An open-source JVM performance profiler with a browser-based UI, targeting JProfiler-class capabilities.
+
+> This project is built with [VelaTerm](https://github.com/vlinx-io/VelaTerm).
+
+**Documentation:** [User Manual](docs/user-manual.md) · [Getting Started Example](examples/guide/README.md) · [HTTP API](docs/http-api.md) · [Kubernetes Attach](docs/kubernetes.md) · [MCP Server](docs/mcp.md)
 
 ## Capabilities
 
@@ -122,6 +129,8 @@ Complexity results are empirical fits over finite observations and do not prove 
 The native agent compresses snapshots with zlib. Linux and macOS link against the system library; when unavailable (as on Windows), CMake fetches and builds zlib from source automatically. For offline builds, place the zlib source tree locally and pass `-DFETCHCONTENT_SOURCE_DIR_VLXZLIB=<source-dir>` via `VLX_CMAKE_ARGS` when invoking `build.sh`.
 
 ## Quick Start
+
+For complete step-by-step instructions covering installation, all native and Java agent flags, Web UI views, live sessions, remote and Kubernetes attach, triggers, CLI workflows, CI regression gates, IDE plugins, and troubleshooting, see the **[User Manual](docs/user-manual.md)**.
 
 For a hands-on walkthrough, start with [examples/guide](examples/guide/README.md): a sample service containing eight known performance issues, step-by-step exercises, and a side-by-side comparison guide with JProfiler. Running `examples/guide/console.zsh` launches a web console to run scenarios, verify results, and compare overhead.
 
@@ -555,3 +564,7 @@ The IntelliJ attach test exercises `VlxRunExtension` directly against a real run
 ## License
 
 Apache License 2.0
+
+---
+
+*This project is built with [VelaTerm](https://github.com/vlinx-io/VelaTerm).*
