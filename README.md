@@ -1,5 +1,7 @@
 # vlx-profiler
 
+English | [简体中文](README.zh-CN.md)
+
 [![Built with VelaTerm](https://img.shields.io/badge/Built%20with-VelaTerm-10b981?style=flat-square)](https://github.com/vlinx-io/VelaTerm)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue?style=flat-square)](LICENSE)
 

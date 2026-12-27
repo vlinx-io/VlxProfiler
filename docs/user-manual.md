@@ -1,5 +1,7 @@
 # vlx-profiler User Manual
 
+English | [简体中文](user-manual.zh-CN.md)
+
 - Created: 2026-12-27 18:10
 
 - Updated: 2026-12-27 18:10
