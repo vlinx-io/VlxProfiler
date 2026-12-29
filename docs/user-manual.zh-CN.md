@@ -46,7 +46,7 @@
 
 ### 2.1 使用预编译发布包
 
-从 [GitHub Releases](https://github.com/vlinx-io/vlx-profiler/releases) 下载对应平台压缩包并解压：
+从 [GitHub Releases](https://github.com/vlinx-io/VlxProfiler/releases) 下载对应平台压缩包并解压：
 
 ```bash
 tar -xzf vlx-profiler-1.0.0-macos-arm64.tar.gz

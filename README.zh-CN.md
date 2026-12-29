@@ -1,4 +1,4 @@
-# VlxProfiler
+# VlxProfiler — JProfiler 开源平替（JProfiler Open Source Alternative）
 
 [English](README.md) | 简体中文
 
@@ -13,8 +13,6 @@
     </picture>
   </a>
 </p>
-
-> **JProfiler open source alternative（JProfiler 开源平替）。**
 
 **VlxProfiler** 是一款开源 JVM 性能分析工具，提供实时浏览器界面，面向 JProfiler 级全栈分析能力。
 

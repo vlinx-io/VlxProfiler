@@ -1,4 +1,4 @@
-# VlxProfiler
+# VlxProfiler — JProfiler Open Source Alternative
 
 English | [简体中文](README.zh-CN.md)
 
@@ -13,8 +13,6 @@ English | [简体中文](README.zh-CN.md)
     </picture>
   </a>
 </p>
-
-> **JProfiler open source alternative.**
 
 **VlxProfiler** is an open-source JVM performance profiler with a live browser-based UI, targeting JProfiler-class capabilities.
 

@@ -46,7 +46,7 @@ English | [简体中文](user-manual.zh-CN.md)
 
 ### 2.1 Using a Prebuilt Release Archive
 
-Download the archive for your platform from [GitHub Releases](https://github.com/vlinx-io/vlx-profiler/releases) and extract it:
+Download the archive for your platform from [GitHub Releases](https://github.com/vlinx-io/VlxProfiler/releases) and extract it:
 
 ```bash
 tar -xzf vlx-profiler-1.0.0-macos-arm64.tar.gz

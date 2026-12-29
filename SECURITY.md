@@ -22,7 +22,7 @@ Please **do not** open a public GitHub issue for security vulnerabilities.
 
 Instead, report vulnerabilities privately through GitHub Security Advisories:
 
-- **Report privately:** <https://github.com/vlinx-io/vlx-profiler/security/advisories/new>
+- **Report privately:** <https://github.com/vlinx-io/VlxProfiler/security/advisories/new>
 
 Please include:
 
