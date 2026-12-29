@@ -1,4 +1,4 @@
-# vlx-profiler
+# VlxProfiler
 
 English | [简体中文](README.zh-CN.md)
 
@@ -14,7 +14,9 @@ English | [简体中文](README.zh-CN.md)
   </a>
 </p>
 
-An open-source JVM performance profiler with a browser-based UI, targeting JProfiler-class capabilities.
+> **JProfiler open source alternative.**
+
+**VlxProfiler** is an open-source JVM performance profiler with a live browser-based UI, targeting JProfiler-class capabilities.
 
 **Documentation:** [User Manual](docs/user-manual.md) · [Getting Started Example](examples/guide/README.md) · [HTTP API](docs/http-api.md) · [Kubernetes Attach](docs/kubernetes.md) · [MCP Server](docs/mcp.md)
 

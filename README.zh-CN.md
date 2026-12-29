@@ -1,4 +1,4 @@
-# vlx-profiler
+# VlxProfiler
 
 [English](README.md) | 简体中文
 
@@ -14,7 +14,9 @@
   </a>
 </p>
 
-开源 JVM 性能分析工具，提供浏览器界面，面向 JProfiler 级全栈分析能力。
+> **JProfiler open source alternative（JProfiler 开源平替）。**
+
+**VlxProfiler** 是一款开源 JVM 性能分析工具，提供实时浏览器界面，面向 JProfiler 级全栈分析能力。
 
 **文档入口：** [用户操作手册（中文）](docs/user-manual.zh-CN.md) · [User Manual (EN)](docs/user-manual.md) · [上手样例](examples/guide/README.md) · [HTTP API](docs/http-api.md) · [Kubernetes 附加](docs/kubernetes.md) · [MCP 服务](docs/mcp.md)
 
