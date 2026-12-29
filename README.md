@@ -2,8 +2,17 @@
 
 English | [简体中文](README.zh-CN.md)
 
-[![Built with VelaTerm](https://img.shields.io/badge/Built%20with-VelaTerm-10b981?style=flat-square)](https://github.com/vlinx-io/VelaTerm)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue?style=flat-square)](LICENSE)
+
+<p>
+  <a href="https://github.com/vlinx-io/VelaTerm">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/vlinx-io/VelaTerm/main/docs/assets/badges/built-with-velaterm-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/vlinx-io/VelaTerm/main/docs/assets/badges/built-with-velaterm-light.svg">
+      <img alt="Built with VelaTerm" src="https://raw.githubusercontent.com/vlinx-io/VelaTerm/main/docs/assets/badges/built-with-velaterm-dark.svg" width="196" height="44">
+    </picture>
+  </a>
+</p>
 
 An open-source JVM performance profiler with a browser-based UI, targeting JProfiler-class capabilities.
 
