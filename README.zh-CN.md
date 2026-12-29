@@ -16,8 +16,6 @@
 
 开源 JVM 性能分析工具，提供浏览器界面，面向 JProfiler 级全栈分析能力。
 
-> This project is built with [VelaTerm](https://github.com/vlinx-io/VelaTerm)（本项目使用 [VelaTerm](https://github.com/vlinx-io/VelaTerm) 构建）。
-
 **文档入口：** [用户操作手册（中文）](docs/user-manual.zh-CN.md) · [User Manual (EN)](docs/user-manual.md) · [上手样例](examples/guide/README.md) · [HTTP API](docs/http-api.md) · [Kubernetes 附加](docs/kubernetes.md) · [MCP 服务](docs/mcp.md)
 
 ## 核心能力
@@ -231,7 +229,3 @@ server=127.0.0.1:19871,token=@<令牌文件路径> \
 ## 许可
 
 Apache License 2.0
-
----
-
-*This project is built with [VelaTerm](https://github.com/vlinx-io/VelaTerm)（本项目使用 [VelaTerm](https://github.com/vlinx-io/VelaTerm) 构建）。*

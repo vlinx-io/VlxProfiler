@@ -16,8 +16,6 @@ English | [简体中文](README.zh-CN.md)
 
 An open-source JVM performance profiler with a browser-based UI, targeting JProfiler-class capabilities.
 
-> This project is built with [VelaTerm](https://github.com/vlinx-io/VelaTerm).
-
 **Documentation:** [User Manual](docs/user-manual.md) · [Getting Started Example](examples/guide/README.md) · [HTTP API](docs/http-api.md) · [Kubernetes Attach](docs/kubernetes.md) · [MCP Server](docs/mcp.md)
 
 ## Capabilities
@@ -575,7 +573,3 @@ The IntelliJ attach test exercises `VlxRunExtension` directly against a real run
 ## License
 
 Apache License 2.0
-
----
-
-*This project is built with [VelaTerm](https://github.com/vlinx-io/VelaTerm).*
