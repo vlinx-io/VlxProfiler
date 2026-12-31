@@ -46,7 +46,7 @@ public final class InstrumentCommand {
             files.add(args[i]);
         }
         if (files.isEmpty()) {
-            System.err.println("Usage: vlx instrument <snapshot> [-n limit] [--tune]");
+            System.err.println("Usage: vprof instrument <snapshot> [-n limit] [--tune]");
             System.exit(1);
         }
         Path path = Path.of(files.get(0));

@@ -2,7 +2,7 @@
 
 Created: 2026-10-07 00:00
 
-Updated: 2026-12-27 17:17
+Updated: 2026-12-31 15:52
 
 Status: Core runtime instrumentation, native bridge transport, HTTP API, and CLI commands are implemented and verified locally; cross-platform and full end-to-end coverage should be confirmed against each target environment.
 
@@ -52,8 +52,8 @@ gRPC responses include full method name, `nameAvailable`, side, shape, status co
 
 CLI examples:
 
-- `vlx probe-details app.vlxsnap --kind grpc --side client --status-code 3 --limit 100`
-- `vlx probe-details app.vlxsnap --kind class-loading --loader 12 --analysis`
+- `vprof probe-details app.vlxsnap --kind grpc --side client --status-code 3 --limit 100`
+- `vprof probe-details app.vlxsnap --kind class-loading --loader 12 --analysis`
 - `--status`, `--event`, and `--analysis` are mutually exclusive; `--output` exports the exact backend JSON.
 
 ## Verification Scope

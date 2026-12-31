@@ -191,7 +191,7 @@ public final class KubernetesTransport implements RemoteTransport {
                 "kubectl port-forward only supports the local-to-Pod direction, whereas a live session requires "
                         + "the reverse direction (the agent connects out to the profiler server), which Kubernetes does not provide. Two alternatives:\n"
                         + "  Run the profiler server inside the cluster so the agent connects to it by Service name;\n"
-                        + "  Use offline recording: vlx attach --pod <name> --pull, "
+                        + "  Use offline recording: vprof attach --pod <name> --pull, "
                         + "which records inside the Pod and pulls the snapshot back locally.");
     }
 

@@ -11,7 +11,7 @@ import java.util.*;
 public final class ProbeDetailsCommand {
     private ProbeDetailsCommand() { }
     public static void run(String[] args) throws Exception {
-        if(args.length<1)throw new IllegalArgumentException("Usage: vlx probe-details <snapshot> [--kind grpc|class-loading] [--status | --event <seq> | --analysis] [--after <seq>] [--limit 1..1000] [--method <substring>] [--class-prefix <prefix>] [--loader <id>] [--side client|server] [--status-code <code>] [--outcome LOADED|CACHE_HIT|FAILED] [--from <nanos>] [--to <nanos>] [--output <path>]");
+        if(args.length<1)throw new IllegalArgumentException("Usage: vprof probe-details <snapshot> [--kind grpc|class-loading] [--status | --event <seq> | --analysis] [--after <seq>] [--limit 1..1000] [--method <substring>] [--class-prefix <prefix>] [--loader <id>] [--side client|server] [--status-code <code>] [--outcome LOADED|CACHE_HIT|FAILED] [--from <nanos>] [--to <nanos>] [--output <path>]");
         Map<String,String> options=new LinkedHashMap<>();Set<String> flags=new HashSet<>();
         Set<String> values=Set.of("--kind","--event","--after","--limit","--method","--class-prefix","--loader","--side","--status-code","--outcome","--from","--to","--output");
         for(int i=1;i<args.length;i++) {String key=args[i];if(Set.of("--status","--analysis").contains(key)){if(!flags.add(key))throw new IllegalArgumentException("Duplicate option: "+key);continue;}

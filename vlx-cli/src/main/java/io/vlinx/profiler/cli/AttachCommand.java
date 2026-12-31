@@ -152,8 +152,8 @@ final class AttachCommand {
                         + duration + ".");
             }
             System.out.println("Inspect results after recording:");
-            System.out.println("  vlx info " + output);
-            System.out.println("  vlx hotspots " + output);
+            System.out.println("  vprof info " + output);
+            System.out.println("  vprof hotspots " + output);
         } catch (Exception e) {
             System.err.println();
             System.err.println("Attach failed: " + e.getMessage());
@@ -235,8 +235,8 @@ final class AttachCommand {
 
         System.out.println();
         System.out.println("Inspect results:");
-        System.out.println("  vlx info " + local);
-        System.out.println("  vlx hotspots " + local);
+        System.out.println("  vprof info " + local);
+        System.out.println("  vprof hotspots " + local);
     }
 
     /** Keeps the Live Session tunnel open until Ctrl-C, stdin EOF, target exit, or relay failure while leaving the target JVM running. */

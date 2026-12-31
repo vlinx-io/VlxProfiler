@@ -52,7 +52,7 @@ final class CompareCommand {
 
         if ("telemetry".equals(view)) {
             if (files.size() < 2) {
-                System.err.println("At least two snapshots are required, e.g.: vlx compare a.vlxsnap b.vlxsnap c.vlxsnap --view telemetry");
+                System.err.println("At least two snapshots are required, e.g.: vprof compare a.vlxsnap b.vlxsnap c.vlxsnap --view telemetry");
                 System.exit(1);
             }
             telemetry(files, VlxCli.option(args, "--measure", "last"));

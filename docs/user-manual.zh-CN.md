@@ -4,7 +4,7 @@
 
 - Created: 2026-12-27 18:15
 
-- Updated: 2026-12-27 18:15
+- Updated: 2026-12-31 15:52
 
 - 适用版本：`vlx-profiler` 1.0.0
 
@@ -37,7 +37,7 @@
 - **原生 JVMTI 代理（`libvlxagent.dylib` / `libvlxagent.so` / `vlxagent.dll`）**：运行在被测 JVM 进程内，负责 CPU 采样（POSIX 信号或 JVMTI）、内存分配采样、锁竞争采集、线程状态轮询、GC 停顿采集、遥测采样、流式落盘抓堆、触发器执行、`.vlxsnap` 快照落盘以及实时通道推送。
 - **Java 代理（`vlx-agent.jar`）**：可选配套 `-javaagent`，在需要使用中间件探针、字节码插桩模式（`mode=instrument`）、Call Tracer、复杂度分析、请求追踪（`trace=true` / `asynctrace=...`）、方法调用触发器以及实时 MBean 查询时一同挂载。
 - **分析服务与 Web 界面（`vlx-server.jar` + `vlx-web/dist`）**：通过 HTTP + WebSocket（默认 `http://127.0.0.1:19870`）承载在线实时会话与离线 `.vlxsnap` 快照，执行并行支配树与堆图分析，并支持通过 `--mcp` 启动 Model Context Protocol 服务。
-- **命令行工具（`vlx` / `vlx-cli.jar`）**：面向无界面终端与 CI 流水线，支持快照查看、`vlx diagnose` 自动诊断、双快照/多快照对比、CSV/XML/HTML/SVG/OTLP 导出、HPROF/PHD/JFR 格式转换以及本机/远程/容器/Kubernetes 动态附加。
+- **命令行工具（`vprof` / `vlx-cli.jar`）**：面向无界面终端与 CI 流水线，支持快照查看、`vprof diagnose` 自动诊断、双快照/多快照对比、CSV/XML/HTML/SVG/OTLP 导出、HPROF/PHD/JFR 格式转换以及本机/远程/容器/Kubernetes 动态附加。
 - **CI 与 IDE 生态集成**：提供 Maven（`vlx-maven-plugin`）与 Gradle（`vlx-gradle-plugin`）性能回归门禁插件，以及 IntelliJ IDEA（`vlx-idea-plugin`）与 VS Code（`vlx-vscode-plugin`）插件。
 
 ---
@@ -56,7 +56,7 @@ cd vlx-profiler-1.0.0-macos-arm64
 校验可用性：
 
 ```bash
-./vlx --help
+./vprof --help
 java -jar ./vlx-server.jar --help
 ```
 
@@ -75,7 +75,7 @@ java -jar ./vlx-server.jar --help
 ```bash
 ./build.sh          # 全量构建 native agent、全部 Java 模块与 Web 前端
 ./build.sh native   # 仅构建 C++ 原生 agent
-./build.sh java     # 仅构建 Java 模块并输出 JAR 与 vlx 启动脚本至 dist/
+./build.sh java     # 仅构建 Java 模块并输出 JAR 与 vprof 启动脚本至 dist/
 ./build.sh web      # 仅构建 React + TypeScript 前端至 vlx-web/dist/
 ./build.sh ide      # 构建 IntelliJ IDEA 与 VS Code 两套插件
 ./build.sh idea     # 仅构建 IntelliJ 插件 ZIP 至 dist/vlx-idea-plugin-1.0.0.zip
@@ -235,19 +235,19 @@ java -agentpath:/path/to/dist/libvlxagent.dylib=cpu=true,alloc=true,telemetry=tr
 
 ## 5. 动态附加到运行中的 JVM（本机、SSH、Docker、Podman、Kubernetes）
 
-`vlx attach` 可直接挂到正在运行的 JVM（可选同时加载 `vlx-agent.jar`），**目标主机、容器或 Pod 均无需预装任何文件或工具**。
+`vprof attach` 可直接挂到正在运行的 JVM（可选同时加载 `vlx-agent.jar`），**目标主机、容器或 Pod 均无需预装任何文件或工具**。
 
 ### 5.1 本机附加
 
 ```bash
 # 采录 30 秒 CPU + 分配 + 堆快照，默认输出 ./vlx-12345.vlxsnap
-./dist/vlx attach 12345 --duration 30s --alloc --heap
+./dist/vprof attach 12345 --duration 30s --alloc --heap
 
 # 以实时会话接入正在运行的 vlx-server
-./dist/vlx attach 12345 --server 127.0.0.1:19871 --token-file /path/to/agent-token.txt
+./dist/vprof attach 12345 --server 127.0.0.1:19871 --token-file /path/to/agent-token.txt
 
 # 同时加载 native 与 Java agent（注意 --option 与 --java-option 严格区分）
-./dist/vlx attach 12345 \
+./dist/vprof attach 12345 \
   --duration 30s \
   --option probes=true \
   --java-agent ./dist/vlx-agent.jar \
@@ -259,10 +259,10 @@ java -agentpath:/path/to/dist/libvlxagent.dylib=cpu=true,alloc=true,telemetry=tr
 
 ```bash
 # 在远程 Linux 主机采录 2 分钟并将快照拉回本机
-./dist/vlx attach 1234 --host deploy@app-box --duration 2m --pull ./app.vlxsnap
+./dist/vprof attach 1234 --host deploy@app-box --duration 2m --pull ./app.vlxsnap
 
 # 远程实时会话（CLI 自动建立 ssh -R 反向隧道）
-./dist/vlx attach 1234 --host deploy@app-box \
+./dist/vprof attach 1234 --host deploy@app-box \
   --server 127.0.0.1:19871 \
   --token-file /path/to/agent-token.txt
 ```
@@ -273,15 +273,15 @@ java -agentpath:/path/to/dist/libvlxagent.dylib=cpu=true,alloc=true,telemetry=tr
 
 ```bash
 # Docker 离线采录并拉回快照
-./dist/vlx attach 1 --docker web-1 --duration 30s --alloc --pull ./web.vlxsnap
+./dist/vprof attach 1 --docker web-1 --duration 30s --alloc --pull ./web.vlxsnap
 
 # Docker 实时会话（通过 docker exec -i 回环转发，无需暴露容器端口）
-./dist/vlx attach 1 --docker web-1 \
+./dist/vprof attach 1 --docker web-1 \
   --server 127.0.0.1:19871 \
   --token-file /path/to/agent-token.txt
 
 # Podman（离线支持 Podman 3+；实时转发已在 Podman 4+ 实测验证）
-./dist/vlx attach 1 --podman web-1 --duration 30s --pull ./web.vlxsnap
+./dist/vprof attach 1 --podman web-1 --duration 30s --pull ./web.vlxsnap
 ```
 
 ### 5.4 Kubernetes Pod 附加（`--pod`）
@@ -290,29 +290,29 @@ java -agentpath:/path/to/dist/libvlxagent.dylib=cpu=true,alloc=true,telemetry=tr
 
 ```bash
 # 指定命名空间与容器名离线采录
-./dist/vlx attach 1 --pod orders-7f9 --namespace prod --container app \
+./dist/vprof attach 1 --pod orders-7f9 --namespace prod --container app \
   --duration 30s --pull ./orders.vlxsnap
 
 # Kubernetes 实时会话（通过 kubectl exec -i 回环转发）
-./dist/vlx attach 1 --pod orders-7f9 --namespace prod --container app \
+./dist/vprof attach 1 --pod orders-7f9 --namespace prod --container app \
   --server 127.0.0.1:19871 \
   --token-file /path/to/agent-token.txt
 ```
 
-退出 `vlx attach`（Ctrl+C 或关闭 stdin）会自动关闭转发并清理临时助手，业务 JVM 继续无感运行。请确保容器内存限额预留约 15% 以上余量（超过 85% 时附加失败会给出明确内存提示）。详见 [docs/kubernetes.md](kubernetes.md)。
+退出 `vprof attach`（Ctrl+C 或关闭 stdin）会自动关闭转发并清理临时助手，业务 JVM 继续无感运行。请确保容器内存限额预留约 15% 以上余量（超过 85% 时附加失败会给出明确内存提示）。详见 [docs/kubernetes.md](kubernetes.md)。
 
 ### 5.5 持续采集、触发器控制与免 agent 抓堆
 
 ```bash
 # 持续采录直至目标 JVM 退出
-./dist/vlx enable 12345 --alloc --output ./continuous.vlxsnap
+./dist/vprof enable 12345 --alloc --output ./continuous.vlxsnap
 
 # 查看或触发已挂载 JVM 上的触发器/快照保存
-./dist/vlx control 12345 list
-./dist/vlx control 12345 save ./now.vlxsnap
+./dist/vprof control 12345 list
+./dist/vprof control 12345 save ./now.vlxsnap
 
 # 不加载分析 agent 直接导出 HPROF 堆转储
-./dist/vlx dump 12345 -o ./heap.hprof
+./dist/vprof dump 12345 -o ./heap.hprof
 ```
 
 ---
@@ -362,8 +362,8 @@ java -agentpath:./dist/libvlxagent.dylib=mode=instrument,instrfilter='profiled:c
 查看精确统计并自动识别高开销的琐碎热点类：
 
 ```bash
-./dist/vlx instrument ./instr.vlxsnap -n 20
-./dist/vlx instrument ./instr.vlxsnap --tune
+./dist/vprof instrument ./instr.vlxsnap -n 20
+./dist/vprof instrument ./instr.vlxsnap --tune
 ```
 
 详见 [docs/instrument-mode.md](instrument-mode.md)。
@@ -373,7 +373,7 @@ java -agentpath:./dist/libvlxagent.dylib=mode=instrument,instrfilter='profiled:c
 按实际先后顺序记录受插桩范围约束的每一次方法进入、正常退出与异常退出（支持递归与重载），独立启停、清空、后端分页筛选与有界保留。
 
 - **Web 入口**：`/s/:id/cpu/call-tracer` 与 `/s/:id/cpu/call-tracer/settings`
-- **CLI 入口**：`vlx call-tracer <快照>`（支持过滤与 JSON 导出）
+- **CLI 入口**：`vprof call-tracer <快照>`（支持过滤与 JSON 导出）
 - **详细文档**：[docs/call-tracer.md](call-tracer.md)
 
 ### 7.4 复杂度分析（Complexity Analysis）
@@ -381,7 +381,7 @@ java -agentpath:./dist/libvlxagent.dylib=mode=instrument,instrfilter='profiled:c
 为指定方法配置入参规模 `n` 提取规则（数值参数、数组/字符串长度、集合规模或表达式），逐次配对墙钟耗时，由后端分桶并拟合 `O(1)`、`O(log n)`、`O(n)`、`O(n log n)`、`O(n^2)`、`O(n^3)` 经验模型，给出 R²、误差指标与样本充分性提示。
 
 - **Web 入口**：`/s/:id/cpu/complexity` 与 `/s/:id/cpu/complexity/configs/new`
-- **CLI 入口**：`vlx complexity <快照> --json`
+- **CLI 入口**：`vprof complexity <快照> --json`
 - **详细文档**：[docs/complexity.md](complexity.md)
 
 ---
@@ -397,7 +397,7 @@ java -agentpath:./dist/libvlxagent.dylib=alloc=true,allocinterval=512k,heap=true
 
 - `heap=true` 通过磁盘外归并排序流式落盘引用边（默认原生内存上限 `64 MB`，可通过 `VLX_HEAP_SPILL_BUDGET` 调整），避免抓大堆时把业务 JVM 撑爆 OOM。
 - `heap.primitives=true` 同步采集数组长度、字符串哈希/采样与集合大小，供重复字符串、空集合、稀疏数组 Inspections 使用。
-- **并行支配树**：按核数并行计算并与单线程结果逐位一致（详见 [docs/engine-parallelism.md](engine-parallelism.md)）。超大堆可先用 `vlx analyze ./mem.vlxsnap` 预计算并落盘缓存索引。
+- **并行支配树**：按核数并行计算并与单线程结果逐位一致（详见 [docs/engine-parallelism.md](engine-parallelism.md)）。超大堆可先用 `vprof analyze ./mem.vlxsnap` 预计算并落盘缓存索引。
 
 ### 8.2 Heap Walker 与选择步骤链（`/s/:id/heap/walker`）
 
@@ -426,12 +426,12 @@ java -agentpath:./dist/libvlxagent.dylib=\
 
 ### 8.5 导入已有 HPROF、OpenJ9 PHD 与 JFR 文件
 
-将现网已有的标准转储文件一键转为 `.vlxsnap`，直接复用完整 Web 界面、CLI、快照对比与 `vlx diagnose`：
+将现网已有的标准转储文件一键转为 `.vlxsnap`，直接复用完整 Web 界面、CLI、快照对比与 `vprof diagnose`：
 
 ```bash
-./dist/vlx convert ./heap.hprof -o ./heap.vlxsnap
-./dist/vlx convert ./heap.phd -o ./openj9-heap.vlxsnap
-./dist/vlx convert ./recording.jfr -o ./jfr.vlxsnap
+./dist/vprof convert ./heap.hprof -o ./heap.vlxsnap
+./dist/vprof convert ./heap.phd -o ./openj9-heap.vlxsnap
+./dist/vprof convert ./recording.jfr -o ./jfr.vlxsnap
 ```
 
 更多转换选项（`--oop-size`、`--no-class-refs`、`--no-orphan-roots`、`--sample-period-ms`）见 [docs/hprof-import.md](hprof-import.md)。
@@ -443,7 +443,7 @@ java -agentpath:./dist/libvlxagent.dylib=\
 - **线程时间线与线程转储**（`/s/:id/threads`、`/s/:id/threads/dumps`）：展示每条线程的 `Runnable`、`Waiting`、`Blocked`、`Net I/O`、`File I/O`、`Inactive` 彩色时间轴；支持同栈线程自动分组与两份线程转储对比。
 - **虚拟线程**：
   - 开启 `vthreadmount=true` 订阅 HotSpot 挂载/卸载事件，把挂载态 CPU 样本归属到虚拟线程并记录挂载/挂起时长与次数。
-  - CLI 查看：`vlx vthreads <快照> --sort mounted`（支持 `cpu`、`mounted`、`unmounted`、`mounts`）。
+  - CLI 查看：`vprof vthreads <快照> --sort mounted`（支持 `cpu`、`mounted`、`unmounted`、`mounts`）。
   - `maxvthreads=100000` 自动将高并发场景超出上限的虚拟线程折叠进单一聚合桶（`Virtual threads over limit (aggregated)`）。
 - **锁竞争与死锁图**（`/s/:id/monitors`）：开启 `locks=true,monitorowner=true` 可按 monitor / 类 / 线程统计阻塞与等待，并直接用红线标出死锁环。
 - **GC 活动**（`/s/:id/gc`）：记录每次停顿的时刻、时长、收集器名称与回收前后堆大小（自动校准 HotSpot 启动时钟偏差）。
@@ -482,7 +482,7 @@ java -agentpath:./dist/libvlxagent.dylib=cpu=true,probestack=0,output=./io.vlxsn
      -jar your-app.jar
 ```
 
-**类加载耗时探针**：通过 `-javaagent:vlx-agent.jar=classloading=true` 启用，记录首次加载/缓存命中/失败耗时与类加载器委派关系（`/s/:id/probes/class-loading`、`vlx probe-details`），详见 [docs/probe-details.md](probe-details.md)。
+**类加载耗时探针**：通过 `-javaagent:vlx-agent.jar=classloading=true` 启用，记录首次加载/缓存命中/失败耗时与类加载器委派关系（`/s/:id/probes/class-loading`、`vprof probe-details`），详见 [docs/probe-details.md](probe-details.md)。
 
 ### 10.2 自定义探针
 
@@ -494,7 +494,7 @@ java -agentpath:./dist/libvlxagent.dylib=cpu=true,probestack=0,output=./io.vlxsn
 - **跨线程（`asynctrace=callsite` 或 `asynctrace=all`）**：关联平台线程、虚拟线程、线程池 / `CompletableFuture`、`java.util.Timer`、AWT/Swing、SWT（`Display.asyncExec` / `syncExec`）与 Kotlin 协程挂起/恢复全生命周期（含等待时长）。
 - 在 Web 界面（`/s/:id/trace`）或 CLI 中关联多服务快照：
   ```bash
-  ./dist/vlx trace service-a.vlxsnap service-b.vlxsnap
+  ./dist/vprof trace service-a.vlxsnap service-b.vlxsnap
   ```
 
 详见 [docs/request-tracing.md](request-tracing.md)。
@@ -536,38 +536,38 @@ triggers:
 
 ## 12. CLI 命令参考、自动诊断、快照对比与脚本化导出
 
-### 12.1 自动诊断（`vlx diagnose`）
+### 12.1 自动诊断（`vprof diagnose`）
 
 ```bash
-./dist/vlx diagnose ./app.vlxsnap
-./dist/vlx diagnose ./app.vlxsnap --heap
-./dist/vlx diagnose ./app.vlxsnap --thresholds
-./dist/vlx diagnose ./app.vlxsnap --set lock.minBlockedShare=0.10,nplusone.minCount=50
+./dist/vprof diagnose ./app.vlxsnap
+./dist/vprof diagnose ./app.vlxsnap --heap
+./dist/vprof diagnose ./app.vlxsnap --thresholds
+./dist/vprof diagnose ./app.vlxsnap --set lock.minBlockedShare=0.10,nplusone.minCount=50
 ```
 
 每条结论均输出判定阈值、证据链、可信度与复核路径。
 
-### 12.2 快照对比（`vlx compare`）
+### 12.2 快照对比（`vprof compare`）
 
 ```bash
-./dist/vlx compare before.vlxsnap after.vlxsnap --view hotspots
-./dist/vlx compare before.vlxsnap after.vlxsnap --view alloc-hotspots
-./dist/vlx compare before.vlxsnap after.vlxsnap --view objects
-./dist/vlx compare before.vlxsnap after.vlxsnap --view calltree --min 5ms
-./dist/vlx compare before.vlxsnap after.vlxsnap --view probe-hotspots --probe jdbc
-./dist/vlx compare before.vlxsnap after.vlxsnap --view probe-tree
-./dist/vlx compare v1.vlxsnap v2.vlxsnap v3.vlxsnap --view telemetry --measure max
+./dist/vprof compare before.vlxsnap after.vlxsnap --view hotspots
+./dist/vprof compare before.vlxsnap after.vlxsnap --view alloc-hotspots
+./dist/vprof compare before.vlxsnap after.vlxsnap --view objects
+./dist/vprof compare before.vlxsnap after.vlxsnap --view calltree --min 5ms
+./dist/vprof compare before.vlxsnap after.vlxsnap --view probe-hotspots --probe jdbc
+./dist/vprof compare before.vlxsnap after.vlxsnap --view probe-tree
+./dist/vprof compare v1.vlxsnap v2.vlxsnap v3.vlxsnap --view telemetry --measure max
 ```
 
-### 12.3 脚本化导出（`vlx export`）与 OTLP Profile
+### 12.3 脚本化导出（`vprof export`）与 OTLP Profile
 
 ```bash
-./dist/vlx export ./app.vlxsnap --view hotspots --format csv -o hotspots.csv
-./dist/vlx export ./app.vlxsnap --view hotspots --format html -o hotspots.html
-./dist/vlx export ./app.vlxsnap --view biggest-objects --format xml -o objects.xml
-./dist/vlx export ./app.vlxsnap --view flame --format svg -o flame.svg
-./dist/vlx export ./app.vlxsnap --view flame --format collapsed -o flame.txt
-./dist/vlx export ./app.vlxsnap --view otlp -o profile.otlp.pb
+./dist/vprof export ./app.vlxsnap --view hotspots --format csv -o hotspots.csv
+./dist/vprof export ./app.vlxsnap --view hotspots --format html -o hotspots.html
+./dist/vprof export ./app.vlxsnap --view biggest-objects --format xml -o objects.xml
+./dist/vprof export ./app.vlxsnap --view flame --format svg -o flame.svg
+./dist/vprof export ./app.vlxsnap --view flame --format collapsed -o flame.txt
+./dist/vprof export ./app.vlxsnap --view otlp -o profile.otlp.pb
 ```
 
 退出码约定：`0` 成功、`1` 参数错误、`2` 快照不可读、`3` 视图无数据、`4` 写入失败。详见 [docs/cli-export.md](cli-export.md)。
@@ -669,7 +669,7 @@ java -jar ./dist/vlx-server.jar --mcp
 
 ### 15.1 安全建议
 
-- 保持 `vlx-server` 与 `--agent-host` 仅绑定 `127.0.0.1`；跨机实时分析优先使用 `vlx attach --host`（SSH 反向隧道）或容器/Pod `exec -i` 转发，避免直接将 `19871` 暴露到公网或局域网。
+- 保持 `vlx-server` 与 `--agent-host` 仅绑定 `127.0.0.1`；跨机实时分析优先使用 `vprof attach --host`（SSH 反向隧道）或容器/Pod `exec -i` 转发，避免直接将 `19871` 暴露到公网或局域网。
 - 始终通过 `token=@<文件>` 或 `--token-file` 传递令牌文件（权限 `0600` 或仅属主 ACL）。
 - 生产环境只读观测时加上 `mbeanreadonly=true`。
 - 安全漏洞私密上报方式见 [SECURITY.md](../SECURITY.md)。
@@ -681,9 +681,9 @@ java -jar ./dist/vlx-server.jar --mcp
 | `Neither output= nor host= was specified` | 请至少指定 `output=./app.vlxsnap`、`server=127.0.0.1:19871` 或包含 `saveSnapshot(...)` 的触发器。 |
 | `instrfilter= was specified without mode=instrument` | 使用 `instrfilter=` 时必须同时传入 `mode=instrument`。 |
 | 实时界面中某个录制开关呈禁用状态 | 该能力（如 `alloc=true`、`locks=true`、`exceptions=true`）未在挂载时启用；需带上对应参数重启或重新挂载。 |
-| 容器内 `vlx attach` 报 `Permission denied` 或 `AgentLoadException` | 常见原因一是 `/tmp` 挂载了 `noexec`，二是容器 cgroup 内存已接近上限（超过 85%）；请确认可执行临时目录或调高容器内存限额后重试。 |
+| 容器内 `vprof attach` 报 `Permission denied` 或 `AgentLoadException` | 常见原因一是 `/tmp` 挂载了 `noexec`，二是容器 cgroup 内存已接近上限（超过 85%）；请确认可执行临时目录或调高容器内存限额后重试。 |
 | 信号采样覆盖率偏低 | 查看 CPU 视图顶部的采样质量栏；可为被测 JVM 添加 `-XX:+DebugNonSafepoints` 或用 `sampler=jvmti` 对照验证。 |
-| Linux / SSH / 容器中非 ASCII 路径报错 | 启动 JVM 或 `vlx` 前先 `export LANG=en_US.UTF-8` 或 `export LANG=C.UTF-8`。 |
+| Linux / SSH / 容器中非 ASCII 路径报错 | 启动 JVM 或 `vprof` 前先 `export LANG=en_US.UTF-8` 或 `export LANG=C.UTF-8`。 |
 
 ### 15.3 专项技术文档索引
 

@@ -32,7 +32,7 @@ English | [简体中文](README.zh-CN.md)
 - **Custom probes**: Extend profiling to custom frameworks via configuration definitions or annotations without modifying the agent (see [docs/custom-probes.md](docs/custom-probes.md)).
 - **Request tracing**: Correlate snapshots across processes using a shared trace ID, and link thread-pool tasks back to their originating request. Uses W3C Trace Context (`traceparent`) headers for native OpenTelemetry interoperability. Both switches are disabled by default (see [docs/request-tracing.md](docs/request-tracing.md)).
 - **Inspections**: Built-in heap analyses surfacing oversized arrays, sparse arrays, objects retained by `ThreadLocal`, duplicate strings, empty collections, and uncollected class loaders.
-- **Automated diagnostics**: `vlx diagnose` evaluates lock contention hotspots, GC pressure, N+1 queries, and thread-pool starvation in a single pass; add `--heap` to include Leak Suspects and heap Inspections. Every finding states its threshold and rationale, concrete evidence (SQL statement, endpoint, count, nanoseconds), and confidence level—explicitly reporting low confidence when sample volume is insufficient rather than fabricating a metric.
+- **Automated diagnostics**: `vprof diagnose` evaluates lock contention hotspots, GC pressure, N+1 queries, and thread-pool starvation in a single pass; add `--heap` to include Leak Suspects and heap Inspections. Every finding states its threshold and rationale, concrete evidence (SQL statement, endpoint, count, nanoseconds), and confidence level—explicitly reporting low confidence when sample volume is insufficient rather than fabricating a metric.
 - **MCP server**: `java -jar vlx-server.jar --mcp` starts a Model Context Protocol server so AI agents can open snapshots, inspect findings, and drill down into root causes (see [docs/mcp.md](docs/mcp.md)).
 - **Live sessions**: Agents connect to the analysis server for real-time profiling. All nine view categories share the same UI as offline snapshots, with live controls to toggle recording, capture heap dumps, add bookmarks, and save snapshots.
 - **MBean browser**: Inspect MBean attributes and operations, update writable attributes, and invoke operations directly over the agent channel without opening a separate JMX port.
@@ -125,11 +125,11 @@ Additional end-to-end checks covered SSH remote attachment (offline and live), D
 
 | Capability | Entry Point | Verification |
 |---|---|---|
-| Call Tracer | `/s/:id/cpu/call-tracer`; `vlx call-tracer` | 43 assertions covering real JVM runs, reconnect, bounded capacity, GC, and overhead distribution across all 3 platforms |
-| Complexity Analysis | `/s/:id/cpu/complexity`; `vlx complexity` | 159 assertions covering core behavior, extended real workloads, and independent numerical checks across all 3 platforms |
-| gRPC & Class Loading Details | `/s/:id/probes/grpc`, `/s/:id/probes/class-loading`; `vlx probe-details` | Startup attach, dynamic attach, live controls, and save windows across all 3 platforms, plus real Kubernetes Pod probe verification |
-| Coroutine Wait & SWT | `/s/:id/trace`; `vlx trace` | Coroutine lifecycle, parallel child coroutines, cancellation, dynamic attach, and real SWT Display scenarios across all 3 platforms |
-| Kubernetes Attachment | `vlx attach --pod ...` | 10 real Pod scenarios (copy, offline capture, live recovery, server restart, target exit, auth, missing server, permission errors, production probes) across all 3 platforms |
+| Call Tracer | `/s/:id/cpu/call-tracer`; `vprof call-tracer` | 43 assertions covering real JVM runs, reconnect, bounded capacity, GC, and overhead distribution across all 3 platforms |
+| Complexity Analysis | `/s/:id/cpu/complexity`; `vprof complexity` | 159 assertions covering core behavior, extended real workloads, and independent numerical checks across all 3 platforms |
+| gRPC & Class Loading Details | `/s/:id/probes/grpc`, `/s/:id/probes/class-loading`; `vprof probe-details` | Startup attach, dynamic attach, live controls, and save windows across all 3 platforms, plus real Kubernetes Pod probe verification |
+| Coroutine Wait & SWT | `/s/:id/trace`; `vprof trace` | Coroutine lifecycle, parallel child coroutines, cancellation, dynamic attach, and real SWT Display scenarios across all 3 platforms |
+| Kubernetes Attachment | `vprof attach --pod ...` | 10 real Pod scenarios (copy, offline capture, live recovery, server restart, target exit, auth, missing server, permission errors, production probes) across all 3 platforms |
 | Web UI Routing | Dedicated URL per view | Deep-linking, reload, and browser history across 55 routes; responsive layout verified at 1440 / 1024 / 768 / 375 px widths with zero horizontal overflow |
 
 Wait durations represent wall-clock intervals within the observation window, and residual wall-clock time is not actual CPU time; unmeasured and incomplete segments are surfaced separately.
@@ -148,11 +148,11 @@ For a hands-on walkthrough, start with [examples/guide](examples/guide/README.md
 java -agentpath:./dist/libvlxagent.dylib=cpu=true,alloc=true,heap=true,output=/tmp/demo.vlxsnap -jar yourapp.jar
 
 # Or dynamically attach to a running JVM
-./dist/vlx attach <pid> --duration 30s --alloc --heap --output /tmp/demo.vlxsnap
+./dist/vprof attach <pid> --duration 30s --alloc --heap --output /tmp/demo.vlxsnap
 
 # Inspect in the terminal
-./dist/vlx info /tmp/demo.vlxsnap
-./dist/vlx hotspots /tmp/demo.vlxsnap -n 20
+./dist/vprof info /tmp/demo.vlxsnap
+./dist/vprof hotspots /tmp/demo.vlxsnap -n 20
 
 # Start the web UI server and open http://127.0.0.1:19870
 java -jar ./dist/vlx-server.jar
@@ -273,27 +273,27 @@ The MBeans tab is hidden for offline snapshots because MBeans represent live run
 
 ### Attaching to Remote Hosts and Containers
 
-`vlx attach` can target a JVM on a remote host, in a container, or inside a Kubernetes Pod:
+`vprof attach` can target a JVM on a remote host, in a container, or inside a Kubernetes Pod:
 
 ```bash
 # Remote host over SSH: profile for 2 minutes and pull the snapshot back
-vlx attach --host deploy@box --pid 1234 --duration 2m --pull
+vprof attach --host deploy@box --pid 1234 --duration 2m --pull
 
 # Docker container (use the in-container PID, e.g. via `docker exec web-1 jps`)
-vlx attach --docker web-1 --pid 1 --pull ./web.vlxsnap
+vprof attach --docker web-1 --pid 1 --pull ./web.vlxsnap
 
 # Kubernetes Pod
-vlx attach --pod orders-7f9 --namespace prod --pid 1 --pull
+vprof attach --pod orders-7f9 --namespace prod --pid 1 --pull
 
-# Live session on a remote host (vlx sets up an SSH reverse tunnel automatically)
-vlx attach --host deploy@box --pid 1234 --server 127.0.0.1:19871 --token-file <token-file-path>
+# Live session on a remote host (vprof sets up an SSH reverse tunnel automatically)
+vprof attach --host deploy@box --pid 1234 --server 127.0.0.1:19871 --token-file <token-file-path>
 ```
 
 When loading a Java agent simultaneously, pass native and Java options separately: repeat `--option KEY=value` for native options and `--java-option KEY=value` (together with `--java-agent <local-jar>`) for Java options. Java-side flags such as `trace`, `traceinject`, and gRPC probe settings must use `--java-option`, not native options. Server endpoints and credentials continue to use `--server` and `--token-file`.
 
 **Nothing needs to be pre-installed on the target.** The native library, optional Java agent JAR, and attach helper are uploaded on demand. Helpers and credentials are cleaned up promptly; the native library and Java JAR remain in place while the target JVM is alive and are removed once the target PID is confirmed exited. Attachment invokes the target JVM's own `java` binary (resolved from `/proc/<pid>/exe`) so multi-JDK images always match the running VM.
 
-Before attaching, `vlx` probes the target OS, architecture, JVM binary, a writable *and* executable temporary directory, and the target process user rather than guessing. This avoids opaque failures such as `Permission denied` when `/tmp` is mounted `noexec`.
+Before attaching, `vprof` probes the target OS, architecture, JVM binary, a writable *and* executable temporary directory, and the target process user rather than guessing. This avoids opaque failures such as `Permission denied` when `/tmp` is mounted `noexec`.
 
 | Target | File Transfer | Execution | Live Session |
 |---|---|---|---|
@@ -302,9 +302,9 @@ Before attaching, `vlx` probes the target OS, architecture, JVM binary, a writab
 | `--docker` / `--podman` | `docker cp` | `docker exec` | Loopback JVM forwarder over `exec -i` |
 | `--pod` (Kubernetes) | `kubectl cp` (binary stdin fallback when `tar` is absent) | `kubectl exec` | Loopback JVM forwarder over `exec -i` |
 
-**Leave headroom in container memory limits.** Attachment spawns a lightweight helper JVM and uploads the sub-1 MB native library within the same container memory cgroup. If container memory usage already exceeds 85%, `vlx` detects and reports it explicitly so you can raise the limit before retrying.
+**Leave headroom in container memory limits.** Attachment spawns a lightweight helper JVM and uploads the sub-1 MB native library within the same container memory cgroup. If container memory usage already exceeds 85%, `vprof` detects and reports it explicitly so you can raise the limit before retrying.
 
-**Container and Pod live sessions are forwarded automatically by the CLI.** Before attaching, `vlx` starts a loopback-only forwarder using the target JVM and tunnels traffic over `docker exec -i` or `kubectl exec -i` to the local analysis server—no published container ports or network changes needed. Forwarding stays active while the CLI runs; exiting the CLI closes the tunnel while the target JVM keeps running with offline capture intact. Port conflicts on target loopback fail cleanly before attach. Kubernetes targets require `exec` and file-transfer permissions.
+**Container and Pod live sessions are forwarded automatically by the CLI.** Before attaching, `vprof` starts a loopback-only forwarder using the target JVM and tunnels traffic over `docker exec -i` or `kubectl exec -i` to the local analysis server—no published container ports or network changes needed. Forwarding stays active while the CLI runs; exiting the CLI closes the tunnel while the target JVM keeps running with offline capture intact. Port conflicts on target loopback fail cleanly before attach. Kubernetes targets require `exec` and file-transfer permissions.
 
 ### Triggers
 
@@ -368,7 +368,7 @@ Because CPU sampling signals arrive on the carrier thread, samples are attribute
 |---|---|---|
 | `vthreadmount` | `false` | Track virtual thread mount/unmount transitions to attribute mounted CPU samples to virtual threads and record mount/park durations |
 
-Inspect results via `vlx vthreads <snapshot>` or `GET /api/sessions/{id}/threads/virtual`.
+Inspect results via `vprof vthreads <snapshot>` or `GET /api/sessions/{id}/threads/virtual`.
 
 **Disabled by default because overhead scales with mount frequency**, not virtual thread count: every park and unpark fires an event. On macOS ARM64 (Apple Silicon 10-core, JDK 21.0.10), a benchmark performing 202,000 mount/unmount transitions in 0.24 s (median of 9 runs) measured:
 
@@ -391,7 +391,7 @@ In short: **capture a snapshot during CI test execution, compare it against a co
 
 Performance regressions caught after deployment are hard to bisect across dozens of commits. Moving the check into CI binds every change to a pass/fail verdict naming the regressed method and exact delta.
 
-The gate reuses the exact same snapshot comparison engine as `vlx compare` and the web UI comparison view. The build plugins simply assemble agent arguments, place snapshots in the build directory, and translate rule violations into build failures.
+The gate reuses the exact same snapshot comparison engine as `vprof compare` and the web UI comparison view. The build plugins simply assemble agent arguments, place snapshots in the build directory, and translate rule violations into build failures.
 
 | Build Tool | Coordinates | Usage |
 |---|---|---|
@@ -505,9 +505,9 @@ See `examples/ci-gate/` for a complete example project configured with both `pom
 
 ## IDE Integration
 
-Profiling a slow method manually usually means switching to a terminal, copying a launch command, prepending `-agentpath:`, passing the snapshot to `vlx hotspots`, and searching back in the editor—small steps that add up to enough friction that people skip profiling. The IDE plugins reduce that workflow to one click.
+Profiling a slow method manually usually means switching to a terminal, copying a launch command, prepending `-agentpath:`, passing the snapshot to `vprof hotspots`, and searching back in the editor—small steps that add up to enough friction that people skip profiling. The IDE plugins reduce that workflow to one click.
 
-**The plugins are thin shells; all analysis lives in the CLI and server.** Hot Spots aggregation and percentages come directly from `vlx export --view hotspots`, and full Call Tree, Flame Graph, and Heap Walker views are served by `vlx-server`. Avoiding duplicate calculations ensures IDE numbers always match CLI and web output.
+**The plugins are thin shells; all analysis lives in the CLI and server.** Hot Spots aggregation and percentages come directly from `vprof export --view hotspots`, and full Call Tree, Flame Graph, and Heap Walker views are served by `vlx-server`. Avoiding duplicate calculations ensures IDE numbers always match CLI and web output.
 
 Both plugins resolve the agent library and JARs from `dist/` in the exact same order as the Maven and Gradle plugins: explicit plugin setting -> `VLX_AGENT_HOME` environment variable -> walking upward from the project directory for `dist/`. Setting `VLX_AGENT_HOME` is the simplest option when your project lives outside the profiler repository.
 

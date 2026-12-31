@@ -1,26 +1,26 @@
-# vlx export: Exporting Snapshots to CSV, SVG, and OTLP
+# vprof export: Exporting Snapshots to CSV, SVG, and OTLP
 
 Created: 2026-08-25 17:11
 
-Updated: 2026-12-27 17:15
+Updated: 2026-12-31 15:52
 
-`vlx export` reads a `.vlxsnap` file and writes one of its views to a file or standard output. It starts no server, opens no browser, and requires no interactive input, so it fits directly into CI pipelines.
+`vprof export` reads a `.vlxsnap` file and writes one of its views to a file or standard output. It starts no server, opens no browser, and requires no interactive input, so it fits directly into CI pipelines.
 
 ```
-vlx export <snapshot> --view <view> [options]
+vprof export <snapshot> --view <view> [options]
 ```
 
 ## Quick Start
 
 ```bash
 # Export biggest objects as CSV
-vlx export app.vlxsnap --view biggest-objects -o objects.csv
+vprof export app.vlxsnap --view biggest-objects -o objects.csv
 
 # Export a Flame Graph as a standalone SVG you can open directly in a browser
-vlx export app.vlxsnap --view flame -o flame.svg
+vprof export app.vlxsnap --view flame -o flame.svg
 
 # Omit -o to write to stdout and pipe into other tools
-vlx export app.vlxsnap --view hotspots -n 20 | column -s, -t
+vprof export app.vlxsnap --view hotspots -n 20 | column -s, -t
 ```
 
 ## Available Views
@@ -71,7 +71,7 @@ Separating exit codes `2` and `3` is intentional. Code `2` indicates a broken en
 **Data goes strictly to stdout; status messages and summaries go strictly to stderr.** When `-o` is provided, stdout receives zero bytes and the "Wrote ..." summary prints to stderr. As a result, redirection always produces clean CSV:
 
 ```bash
-vlx export app.vlxsnap --view hotspots > hotspots.csv
+vprof export app.vlxsnap --view hotspots > hotspots.csv
 ```
 
 The same holds on error: stdout remains empty, with no half-written tables. Every view is computed completely before writing, so mid-run failures never leave behind a truncated file that looks valid.
@@ -205,10 +205,10 @@ Frame colors are hashed deterministically from the method name so the same metho
 
 ```bash
 # Protobuf binary format (default)
-vlx export app.vlxsnap --view cpu-profile -o cpu.otlp.pb
+vprof export app.vlxsnap --view cpu-profile -o cpu.otlp.pb
 
 # OTLP/JSON encoding of the same data
-vlx export app.vlxsnap --view cpu-profile --format otlp-json -o cpu.otlp.json
+vprof export app.vlxsnap --view cpu-profile --format otlp-json -o cpu.otlp.json
 ```
 
 ### Target Specification Versions
@@ -229,7 +229,7 @@ The output file contains a single raw `ProfilesData` message with no outer envel
 
 Note that the main OTLP specification (`docs/specification.md` in `opentelemetry-proto`) defines gRPC and HTTP transports rather than on-disk files, and `specification/protocol/file-exporter.md` currently covers traces, metrics, and logs **without mentioning profiles**. Writing a bare `ProfilesData` message therefore follows the message comment above in the absence of a stricter file-exporter specification.
 
-The profiles data model descends from pprof: values are stored in seven lookup tables and samples reference them by index. `vlx` populates them as follows:
+The profiles data model descends from pprof: values are stored in seven lookup tables and samples reference them by index. `vprof` populates them as follows:
 
 | Table | Contents |
 | --- | --- |
@@ -259,7 +259,7 @@ Timestamps have millisecond anchor precision: snapshot event timestamps are nano
 
 ### Exact Numerical Consistency
 
-For the same snapshot, aggregating OTLP samples by top frame produces per-method self times that are **exact to the nanosecond** compared to `self_time_ns` from `vlx export --view hotspots`, and total times match identically as well (recursive frames on a stack are counted once in both). Both paths run over the exact same sample set and default filters. Automated verification asserts this exact match and validates with `protoc` against the official `.proto` definitions that exported files decode cleanly.
+For the same snapshot, aggregating OTLP samples by top frame produces per-method self times that are **exact to the nanosecond** compared to `self_time_ns` from `vprof export --view hotspots`, and total times match identically as well (recursive frames on a stack are counted once in both). Both paths run over the exact same sample set and default filters. Automated verification asserts this exact match and validates with `protoc` against the official `.proto` definitions that exported files decode cleanly.
 
 ## CI Integration
 
@@ -267,14 +267,14 @@ A minimal regression script:
 
 ```bash
 set -e
-vlx export build/app.vlxsnap --view hotspots -n 50 -o hotspots.csv
-vlx export build/app.vlxsnap --view biggest-objects -n 50 -o objects.csv
-vlx export build/app.vlxsnap --view flame -o flame.svg
-vlx export build/app.vlxsnap --view cpu-profile -o cpu.otlp.pb
+vprof export build/app.vlxsnap --view hotspots -n 50 -o hotspots.csv
+vprof export build/app.vlxsnap --view biggest-objects -n 50 -o objects.csv
+vprof export build/app.vlxsnap --view flame -o flame.svg
+vprof export build/app.vlxsnap --view cpu-profile -o cpu.otlp.pb
 
 # Missing view data is not a pipeline failure; skip gracefully
 code=0
-vlx export build/app.vlxsnap --view monitors -o monitors.csv || code=$?
+vprof export build/app.vlxsnap --view monitors -o monitors.csv || code=$?
 case $code in
   0) ;;
   3) echo "No lock events recorded in this run" ;;

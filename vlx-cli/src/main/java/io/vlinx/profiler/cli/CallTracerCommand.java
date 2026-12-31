@@ -9,7 +9,7 @@ import java.util.*;
 public final class CallTracerCommand {
     private CallTracerCommand() { }
     public static void run(String[] args) throws Exception {
-        if(args.length==0)throw new IllegalArgumentException("Usage: vlx call-tracer <snapshot> [--status | --event <seq>] [--after <seq>] [--limit 1..1000] [--thread <id>] [--method <id>] [--class <name>] [--package <pkg>] [--from <ns>] [--to <ns>] [--sort sequence|time|duration] [--direction asc|desc] [--output <path>]");
+        if(args.length==0)throw new IllegalArgumentException("Usage: vprof call-tracer <snapshot> [--status | --event <seq>] [--after <seq>] [--limit 1..1000] [--thread <id>] [--method <id>] [--class <name>] [--package <pkg>] [--from <ns>] [--to <ns>] [--sort sequence|time|duration] [--direction asc|desc] [--output <path>]");
         Map<String,String> options=new LinkedHashMap<>();Set<String> flags=new HashSet<>();
         for(int i=1;i<args.length;i++) {String key=args[i];if(key.equals("--status")){flags.add(key);continue;}
             if(!Set.of("--event","--after","--limit","--thread","--method","--class","--package","--from","--to","--output","--sort","--direction").contains(key) || i+1>=args.length)throw new IllegalArgumentException("Unknown or missing argument for option: "+key);

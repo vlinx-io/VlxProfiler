@@ -2,7 +2,7 @@
 
 Created: 2026-09-02 15:50
 
-Updated: 2026-12-27 17:17
+Updated: 2026-12-31 15:52
 
 The Model Context Protocol (MCP) defines a standard interface between AI clients and external tools. Connecting `vlx` to MCP allows an AI agent to open a snapshot, inspect automated diagnostics, and drill down into the underlying profiling views directly—without a human relaying data between tools.
 
@@ -76,7 +76,7 @@ Eighteen tools are exposed, all backed by the server's existing endpoints. Invoc
 
 Verification is organized into three layers in the repository:
 
-1. `tools/mcp_check.py` is a **standalone client** with no imports from the project codebase. It exercises both protocol eras against the specification—checking response shapes, separation of the two error classes, explicit rejection of batch requests, and clean stdout—and compares `diagnose` findings item-by-item against the `vlx diagnose` CLI. It also runs as part of the integration verification suite.
+1. `tools/mcp_check.py` is a **standalone client** with no imports from the project codebase. It exercises both protocol eras against the specification—checking response shapes, separation of the two error classes, explicit rejection of batch requests, and clean stdout—and compares `diagnose` findings item-by-item against the `vprof diagnose` CLI. It also runs as part of the integration verification suite.
 2. `McpServerTest` provides 14 in-process unit tests that run without spawning a subprocess, catching regressions immediately.
 3. End-to-end verification in Claude Code via `claude mcp add`: confirming that the agent opens a snapshot, invokes `diagnose`, and reports findings along with their criteria and confidence levels.
 

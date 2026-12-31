@@ -77,7 +77,7 @@ public final class DockerTransport implements RemoteTransport {
                         + "  - Start the container with --network host; or\n"
                         + "  - Connect via host.docker.internal (available by default on Docker Desktop; "
                         + "on Linux add --add-host host.docker.internal:host-gateway).\n"
-                        + "Otherwise, use offline recording instead: vlx attach --docker <container> --pull");
+                        + "Otherwise, use offline recording instead: vprof attach --docker <container> --pull");
     }
 
     @Override

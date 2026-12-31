@@ -1,7 +1,7 @@
 # vlx-server HTTP API Contract
 
 - Created: 2026-08-16 20:00
-- Updated: 2026-12-27 17:09
+- Updated: 2026-12-31 15:52
 
 This document defines the HTTP and WebSocket API contract between `vlx-server` and `vlx-web`. Both sides are developed independently against this specification.
 
@@ -879,7 +879,7 @@ java -agentpath:./dist/libvlxagent.so=cpu=true,server=127.0.0.1:19871,token=@<to
 
 On startup, the server generates a random token and writes it to a file readable and writable only by the current user (the path is logged at startup); a custom token can also be supplied via `--agent-token`.
 
-**The agent ingest port always binds strictly to loopback, independent of `--host`.** The very first frame carries complete process details, and the same channel accepts control commands—exposing it alongside `--host 0.0.0.0` would expose control of the target JVM on the network. To profile a remote host, use `vlx attach --host`, which establishes an SSH tunnel forwarding the port back to loopback.
+**The agent ingest port always binds strictly to loopback, independent of `--host`.** The very first frame carries complete process details, and the same channel accepts control commands—exposing it alongside `--host 0.0.0.0` would expose control of the target JVM on the network. To profile a remote host, use `vprof attach --host`, which establishes an SSH tunnel forwarding the port back to loopback.
 
 See [docs/live-protocol.md](live-protocol.md) for the framing protocol.
 
@@ -1865,7 +1865,7 @@ Key design principles:
 
 **`verify` tells users where to confirm the finding.** Surfacing a conclusion without a verification path leaves the investigation half-finished.
 
-The CLI command `vlx diagnose <snapshot>` runs the exact same analyzers and thresholds, and integration tests verify that both produce identical numbers.
+The CLI command `vprof diagnose <snapshot>` runs the exact same analyzers and thresholds, and integration tests verify that both produce identical numbers.
 
 ## 14. Dedicated Recorders & Probe Details
 
@@ -1873,9 +1873,9 @@ The following APIs are registered on the main router. State, defaults, capacity 
 
 | Capability | Base API Path | Full Contract | UI Routes & CLI |
 | --- | --- | --- | --- |
-| Call Tracer | `/api/sessions/{id}/cpu/call-tracer` | [Status, events, details, and control](call-tracer.md) | `/s/:id/cpu/call-tracer`; `vlx call-tracer <snapshot>` |
-| Complexity Analysis | `/api/sessions/{id}/complexity` | [Configuration, recording, bucketing, fitting, and export](complexity.md) | `/s/:id/cpu/complexity`; `vlx complexity <snapshot>` |
-| gRPC / Class Loading Details | `/api/sessions/{id}/probes/details` | [Details, analysis, configuration, and control](probe-details.md) | `/s/:id/probes/grpc`, `/s/:id/probes/class-loading`; `vlx probe-details <snapshot>` |
+| Call Tracer | `/api/sessions/{id}/cpu/call-tracer` | [Status, events, details, and control](call-tracer.md) | `/s/:id/cpu/call-tracer`; `vprof call-tracer <snapshot>` |
+| Complexity Analysis | `/api/sessions/{id}/complexity` | [Configuration, recording, bucketing, fitting, and export](complexity.md) | `/s/:id/cpu/complexity`; `vprof complexity <snapshot>` |
+| gRPC / Class Loading Details | `/api/sessions/{id}/probes/details` | [Details, analysis, configuration, and control](probe-details.md) | `/s/:id/probes/grpc`, `/s/:id/probes/class-loading`; `vprof probe-details <snapshot>` |
 
 Read operations use `GET`; start/stop, clear, configuration, and create/delete operations use the non-`GET` methods defined in each contract. Invalid parameters return `400`, missing events return `404`, and missing capabilities, stale generations, read-only/disconnected sessions, or recording-state conflicts return `409` per endpoint contract. 64-bit integer IDs, sequence numbers, nanoseconds, and counts are transmitted as decimal strings; empirical floating-point fit metrics are explained separately from exact input sizes.
 

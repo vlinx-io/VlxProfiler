@@ -20,7 +20,7 @@ public final class ComplexityCommand {
             case "--bucket-width":if(++i>=args.length)throw new IllegalArgumentException("Missing bucket width");width=Long.parseLong(args[i]);break;
             default:if(args[i].startsWith("-")||file!=null)throw new IllegalArgumentException("Unknown option or duplicate snapshot argument: "+args[i]);file=Path.of(args[i]);
         }
-        if(file==null||width<1||configId!=null&&configId<1||version!=null&&(version<1||configId==null))throw new IllegalArgumentException("Usage: vlx complexity <snapshot> --json [--method <configId>] [--version <ver>] [--bucket-width <positiveInt>] [--include-exceptional]");
+        if(file==null||width<1||configId!=null&&configId<1||version!=null&&(version<1||configId==null))throw new IllegalArgumentException("Usage: vprof complexity <snapshot> --json [--method <configId>] [--version <ver>] [--bucket-width <positiveInt>] [--include-exceptional]");
         try(var reader=SnapshotReader.open(file)) {
             byte[] bytes=reader.cpuRecording(VlxFormat.SECTION_COMPLEXITY);
             if(bytes==null)return ComplexityJson.encode(ComplexityJson.object("schemaVersion",1,"available",false,"reason","NO_COMPLEXITY_DATA","readOnly",true,"catalog",ComplexityIndex.catalog()));

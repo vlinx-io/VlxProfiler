@@ -32,7 +32,7 @@
 - **自定义探针**：无需修改 agent 代码，通过 YAML 配置、命令行定义或 `@Probe` 注解扩展任意内部框架（详见 [docs/custom-probes.md](docs/custom-probes.md)）。
 - **请求追踪**：跨进程通过共享追踪编号关联多份快照，跨线程将线程池任务回接到所属请求；采用 W3C Trace Context（`traceparent`）标准头，天然与 OpenTelemetry 互通。两项开关默认关闭（详见 [docs/request-tracing.md](docs/request-tracing.md)）。
 - **堆 Inspections**：内置堆专项检查，直接检出超大数组、稀疏数组、`ThreadLocal` 持有对象、重复字符串、空集合与未回收类加载器。
-- **自动化诊断**：`vlx diagnose` 一次完成锁竞争热点、GC 压力、N+1 查询与线程池饥饿检测，加 `--heap` 同时执行泄漏嫌疑与堆 Inspections。每条结论均标明判据阈值、来源依据、具体证据（SQL、接口、次数、纳秒）与可信度，样本不足时明确提示低可信度。
+- **自动化诊断**：`vprof diagnose` 一次完成锁竞争热点、GC 压力、N+1 查询与线程池饥饿检测，加 `--heap` 同时执行泄漏嫌疑与堆 Inspections。每条结论均标明判据阈值、来源依据、具体证据（SQL、接口、次数、纳秒）与可信度，样本不足时明确提示低可信度。
 - **MCP 服务**：`java -jar vlx-server.jar --mcp` 启动 Model Context Protocol 服务端，供 AI 智能体直接打开快照、执行诊断并顺藤摸瓜定位根因（详见 [docs/mcp.md](docs/mcp.md)）。
 - **实时会话**：agent 直连分析服务边跑边看；全部九类视图与离线快照共用同一套页面，支持在线启停录制、抓堆、打书签与保存快照。
 - **MBean 浏览器**：在线会话直接浏览 MBean 属性与操作、修改可写属性并调用操作；走既有 agent 通道，无需另开 JMX 端口。
@@ -120,11 +120,11 @@ Windows 下在 Cygwin、MSYS2 或 Git Bash 中执行相同命令即可，脚本�
 
 | 能力 | 使用入口 | 验收概况 |
 |---|---|---|
-| Call Tracer | `/s/:id/cpu/call-tracer`；`vlx call-tracer` | 43 条判据覆盖真实 JVM、重连、容量上限、GC 与开销分布，三平台通过 |
-| 复杂度分析 | `/s/:id/cpu/complexity`；`vlx complexity` | 159 条判据覆盖基础能力、真实负载扩展与独立数值校验，三平台通过 |
-| gRPC 与类加载明细 | `/s/:id/probes/grpc`、`/s/:id/probes/class-loading`；`vlx probe-details` | 启动挂载、动态附加、在线控制与保存窗口，三平台 + 真实 Pod 复验 |
-| 协程等待与 SWT | `/s/:id/trace`；`vlx trace` | 协程生命周期、并行子协程、取消、动态附加与真实 SWT Display，三平台通过 |
-| Kubernetes 附加 | `vlx attach --pod ...` | 10 组真实 Pod 场景（复制、离线、实时恢复、重启、退出、鉴权、权限错误、探针），三平台通过 |
+| Call Tracer | `/s/:id/cpu/call-tracer`；`vprof call-tracer` | 43 条判据覆盖真实 JVM、重连、容量上限、GC 与开销分布，三平台通过 |
+| 复杂度分析 | `/s/:id/cpu/complexity`；`vprof complexity` | 159 条判据覆盖基础能力、真实负载扩展与独立数值校验，三平台通过 |
+| gRPC 与类加载明细 | `/s/:id/probes/grpc`、`/s/:id/probes/class-loading`；`vprof probe-details` | 启动挂载、动态附加、在线控制与保存窗口，三平台 + 真实 Pod 复验 |
+| 协程等待与 SWT | `/s/:id/trace`；`vprof trace` | 协程生命周期、并行子协程、取消、动态附加与真实 SWT Display，三平台通过 |
+| Kubernetes 附加 | `vprof attach --pod ...` | 10 组真实 Pod 场景（复制、离线、实时恢复、重启、退出、鉴权、权限错误、探针），三平台通过 |
 | Web 界面路由 | 每个视图独立 URL | 55 个路由的深层访问、刷新与前进后退；1440 / 1024 / 768 / 375 宽度零横向溢出 |
 
 等待时长代表观测窗口内的墙钟区间，剩余墙钟并非真实 CPU 时间；未测量与不完整分别标注。复杂度结果为有限观测上的经验拟合，不证明算法渐近复杂度。MBean 复杂入参、运行期调整采样周期、动态附加时的锁事件能力及 Windows JVMTI 安全点偏差均按实际边界说明，不宣称逐项复刻 JProfiler。未进行独立第三方审核。
@@ -142,12 +142,12 @@ native agent 使用 zlib 压缩快照。Linux 和 macOS 链接系统 zlib；缺�
 java -agentpath:./dist/libvlxagent.dylib=cpu=true,alloc=true,heap=true,output=./demo.vlxsnap -jar yourapp.jar
 
 # 或动态附加到正在运行的 JVM
-./dist/vlx attach <pid> --duration 30s --alloc --heap --output ./demo.vlxsnap
+./dist/vprof attach <pid> --duration 30s --alloc --heap --output ./demo.vlxsnap
 
 # 在终端直接查看与诊断
-./dist/vlx info ./demo.vlxsnap
-./dist/vlx hotspots ./demo.vlxsnap -n 20
-./dist/vlx diagnose ./demo.vlxsnap
+./dist/vprof info ./demo.vlxsnap
+./dist/vprof hotspots ./demo.vlxsnap -n 20
+./dist/vprof diagnose ./demo.vlxsnap
 
 # 启动浏览器分析服务并打开 http://127.0.0.1:19870
 java -jar ./dist/vlx-server.jar
@@ -192,16 +192,16 @@ server=127.0.0.1:19871,token=@<令牌文件路径> \
 
 ```bash
 # SSH 远程机器离线采录并拉回快照
-./dist/vlx attach 1234 --host deploy@box --duration 2m --pull
+./dist/vprof attach 1234 --host deploy@box --duration 2m --pull
 
 # Docker 容器（PID 使用容器内部 PID，如 docker exec web-1 jps）
-./dist/vlx attach 1 --docker web-1 --pull ./web.vlxsnap
+./dist/vprof attach 1 --docker web-1 --pull ./web.vlxsnap
 
 # Kubernetes Pod（支持无 tar 容器，支持 -c/--container 指定容器）
-./dist/vlx attach 1 --pod orders-7f9 --namespace prod --pull
+./dist/vprof attach 1 --pod orders-7f9 --namespace prod --pull
 
 # SSH 实时会话（自动建 ssh -R 反向隧道）
-./dist/vlx attach 1234 --host deploy@box --server 127.0.0.1:19871 --token-file <令牌文件路径>
+./dist/vprof attach 1234 --host deploy@box --server 127.0.0.1:19871 --token-file <令牌文件路径>
 ```
 
 同时挂载 Java agent 时使用 `--option KEY=value` 传给 native、使用 `--java-agent <本地JAR>` 搭配 `--java-option KEY=value` 传给 Java。目标机器和容器无需预装任何工具。
@@ -210,7 +210,7 @@ server=127.0.0.1:19871,token=@<令牌文件路径> \
 
 - **触发器**：支持 7 种条件（`jvmStart`、`jvmExit`、`timer`、`heapUsage`、`cpuLoad`、`oom`、`methodCall`）× 12 种动作（含 `markHeap` / `unmarkHeap` 标记堆与 `saveSnapshot`），支持内联 `trigger=` 或 YAML 文件 `triggers=`（详见 [docs/triggers.md](docs/triggers.md)）。
 - **有界采集**：`maxevents`（默认 `10000000`）、`maxeventbytes`（默认 `256m`）、`maxvthreads`（默认 `100000`）防止长时采集撑爆内存。
-- **虚拟线程挂载跟踪**：开启 `vthreadmount=true` 将挂载态 CPU 样本归属到对应虚拟线程，并统计挂载/挂起时长与次数，可用 `vlx vthreads <快照>` 查看。
+- **虚拟线程挂载跟踪**：开启 `vthreadmount=true` 将挂载态 CPU 样本归属到对应虚拟线程，并统计挂载/挂起时长与次数，可用 `vprof vthreads <快照>` 查看。
 
 ## CI 性能回归门禁
 

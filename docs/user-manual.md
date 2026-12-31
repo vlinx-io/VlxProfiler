@@ -4,7 +4,7 @@ English | [简体中文](user-manual.zh-CN.md)
 
 - Created: 2026-12-27 18:10
 
-- Updated: 2026-12-27 18:10
+- Updated: 2026-12-31 15:52
 
 - Applies to: `vlx-profiler` 1.0.0
 
@@ -37,7 +37,7 @@ English | [简体中文](user-manual.zh-CN.md)
 - **Native JVMTI Agent (`libvlxagent.dylib` / `libvlxagent.so` / `vlxagent.dll`)**: Runs inside the target JVM. Handles CPU sampling (POSIX signal or JVMTI), allocation sampling, monitor contention, thread state polling, GC pause recording, telemetries, streaming disk-spilled heap dumps, triggers, snapshot writing (`.vlxsnap`), and live channel streaming.
 - **Java Agent (`vlx-agent.jar`)**: Optional companion `-javaagent` required for middleware probes, bytecode instrumentation mode (`mode=instrument`), Call Tracer, Complexity Analysis, Request Tracing (`trace=true` / `asynctrace=...`), method-call triggers, and live MBean queries.
 - **Analysis Server & Web UI (`vlx-server.jar` + `vlx-web/dist`)**: Hosts live agent sessions and offline `.vlxsnap` snapshots over HTTP + WebSocket (default `http://127.0.0.1:19870`), runs parallel Dominator Tree and heap graph analyses, and optionally serves the Model Context Protocol (`--mcp`).
-- **Command-Line Tool (`vlx` / `vlx-cli.jar`)**: Headless workflow for inspecting snapshots, running `vlx diagnose`, comparing before/after snapshots, exporting CSV/XML/HTML/SVG/OTLP, converting HPROF/PHD/JFR files, and attaching to local or remote/container/Kubernetes JVMs.
+- **Command-Line Tool (`vprof` / `vlx-cli.jar`)**: Headless workflow for inspecting snapshots, running `vprof diagnose`, comparing before/after snapshots, exporting CSV/XML/HTML/SVG/OTLP, converting HPROF/PHD/JFR files, and attaching to local or remote/container/Kubernetes JVMs.
 - **CI & IDE Integrations**: Maven (`vlx-maven-plugin`) and Gradle (`vlx-gradle-plugin`) performance regression gates, plus IntelliJ IDEA (`vlx-idea-plugin`) and VS Code (`vlx-vscode-plugin`) plugins.
 
 ---
@@ -56,7 +56,7 @@ cd vlx-profiler-1.0.0-macos-arm64
 Verify the archive contents:
 
 ```bash
-./vlx --help
+./vprof --help
 java -jar ./vlx-server.jar --help
 ```
 
@@ -75,7 +75,7 @@ Build commands:
 ```bash
 ./build.sh          # Build native agent, all Java modules, and Web UI into dist/ and vlx-web/dist/
 ./build.sh native   # Build only the native JVMTI agent library
-./build.sh java     # Build only Java modules and copy JARs + vlx launcher into dist/
+./build.sh java     # Build only Java modules and copy JARs + vprof launcher into dist/
 ./build.sh web      # Build only the React + TypeScript Web UI into vlx-web/dist/
 ./build.sh ide      # Build both IntelliJ IDEA and VS Code plugins
 ./build.sh idea     # Build IntelliJ IDEA plugin ZIP into dist/vlx-idea-plugin-1.0.0.zip
@@ -237,19 +237,19 @@ Options are comma-separated (`key=value`). Boolean options accept `true`/`1`/`ye
 
 ## 5. Attaching to Running JVMs (Local, SSH, Docker, Podman, Kubernetes)
 
-`vlx attach` loads the native agent (and optionally `vlx-agent.jar`) into an already running JVM with **nothing pre-installed on the target host, container, or Pod**.
+`vprof attach` loads the native agent (and optionally `vlx-agent.jar`) into an already running JVM with **nothing pre-installed on the target host, container, or Pod**.
 
 ### 5.1 Local Attach
 
 ```bash
 # Record CPU + allocations + heap for 30 seconds and write ./vlx-12345.vlxsnap
-./dist/vlx attach 12345 --duration 30s --alloc --heap
+./dist/vprof attach 12345 --duration 30s --alloc --heap
 
 # Stream a live session to a running vlx-server
-./dist/vlx attach 12345 --server 127.0.0.1:19871 --token-file /path/to/agent-token.txt
+./dist/vprof attach 12345 --server 127.0.0.1:19871 --token-file /path/to/agent-token.txt
 
 # Attach both native and Java agents (note --option vs --java-option separation)
-./dist/vlx attach 12345 \
+./dist/vprof attach 12345 \
   --duration 30s \
   --option probes=true \
   --java-agent ./dist/vlx-agent.jar \
@@ -261,10 +261,10 @@ Options are comma-separated (`key=value`). Boolean options accept `true`/`1`/`ye
 
 ```bash
 # Record 2 minutes on a remote Linux host and pull the snapshot back locally
-./dist/vlx attach 1234 --host deploy@app-box --duration 2m --pull ./app.vlxsnap
+./dist/vprof attach 1234 --host deploy@app-box --duration 2m --pull ./app.vlxsnap
 
 # Live session over an automatic reverse SSH tunnel (ssh -R)
-./dist/vlx attach 1234 --host deploy@app-box \
+./dist/vprof attach 1234 --host deploy@app-box \
   --server 127.0.0.1:19871 \
   --token-file /path/to/agent-token.txt
 ```
@@ -275,15 +275,15 @@ Always pass the **in-container PID** (for example, `docker exec web-1 jps`), not
 
 ```bash
 # Offline capture and pull from Docker
-./dist/vlx attach 1 --docker web-1 --duration 30s --alloc --pull ./web.vlxsnap
+./dist/vprof attach 1 --docker web-1 --duration 30s --alloc --pull ./web.vlxsnap
 
 # Live session via automatic loopback relay over docker exec -i (no exposed ports needed)
-./dist/vlx attach 1 --docker web-1 \
+./dist/vprof attach 1 --docker web-1 \
   --server 127.0.0.1:19871 \
   --token-file /path/to/agent-token.txt
 
 # Podman (offline works on Podman 3+; live relay verified on Podman 4+)
-./dist/vlx attach 1 --podman web-1 --duration 30s --pull ./web.vlxsnap
+./dist/vprof attach 1 --podman web-1 --duration 30s --pull ./web.vlxsnap
 ```
 
 ### 5.4 Kubernetes Pod Attach (`--pod`)
@@ -292,29 +292,29 @@ Requires `kubectl` access with `pods/exec` permission. Works even in minimal con
 
 ```bash
 # Offline capture from a specific namespace and container
-./dist/vlx attach 1 --pod orders-7f9 --namespace prod --container app \
+./dist/vprof attach 1 --pod orders-7f9 --namespace prod --container app \
   --duration 30s --pull ./orders.vlxsnap
 
 # Live session via automatic loopback relay over kubectl exec -i
-./dist/vlx attach 1 --pod orders-7f9 --namespace prod --container app \
+./dist/vprof attach 1 --pod orders-7f9 --namespace prod --container app \
   --server 127.0.0.1:19871 \
   --token-file /path/to/agent-token.txt
 ```
 
-Stopping `vlx attach` (Ctrl+C or stdin EOF) closes the relay and cleans up temporary helpers while the target JVM keeps running uninterrupted. Ensure container memory limits leave headroom (~15%+) for the small attach helper and native library. See [docs/kubernetes.md](kubernetes.md) for full details.
+Stopping `vprof attach` (Ctrl+C or stdin EOF) closes the relay and cleans up temporary helpers while the target JVM keeps running uninterrupted. Ensure container memory limits leave headroom (~15%+) for the small attach helper and native library. See [docs/kubernetes.md](kubernetes.md) for full details.
 
 ### 5.5 Continuous Recording, Trigger Control & Agent-Less Heap Dump
 
 ```bash
 # Attach for continuous recording until JVM exit
-./dist/vlx enable 12345 --alloc --output ./continuous.vlxsnap
+./dist/vprof enable 12345 --alloc --output ./continuous.vlxsnap
 
 # List, start, stop, or trigger snapshot save on an attached JVM
-./dist/vlx control 12345 list
-./dist/vlx control 12345 save ./now.vlxsnap
+./dist/vprof control 12345 list
+./dist/vprof control 12345 save ./now.vlxsnap
 
 # Capture an HPROF heap dump without loading the profiler agent
-./dist/vlx dump 12345 -o ./heap.hprof
+./dist/vprof dump 12345 -o ./heap.hprof
 ```
 
 ---
@@ -326,7 +326,7 @@ Stopping `vlx attach` (Ctrl+C or stdin EOF) closes the relay and cleans up tempo
    java -jar ./dist/vlx-server.jar
    ```
    Copy the `Agent token file` path printed in the startup log.
-2. Connect a target JVM at startup or via `vlx attach`:
+2. Connect a target JVM at startup or via `vprof attach`:
    ```bash
    java -agentpath:./dist/libvlxagent.dylib=cpu=true,alloc=true,locks=true,server=127.0.0.1:19871,token=@<token-file> \
         -javaagent:./dist/vlx-agent.jar \
@@ -369,8 +369,8 @@ java -agentpath:./dist/libvlxagent.dylib=mode=instrument,instrfilter='profiled:c
 Detect high-overhead trivial methods to exclude:
 
 ```bash
-./dist/vlx instrument ./instr.vlxsnap -n 20
-./dist/vlx instrument ./instr.vlxsnap --tune
+./dist/vprof instrument ./instr.vlxsnap -n 20
+./dist/vprof instrument ./instr.vlxsnap --tune
 ```
 
 See [docs/instrument-mode.md](instrument-mode.md) for compact folding semantics and overhead guidelines.
@@ -380,7 +380,7 @@ See [docs/instrument-mode.md](instrument-mode.md) for compact folding semantics 
 Records individual ordered method entry/exit/exception events (including recursion and overloaded methods) with independent start/stop, clear, filtering, and bounded retention.
 
 - **Web UI**: `/s/:id/cpu/call-tracer` and `/s/:id/cpu/call-tracer/settings`
-- **CLI**: `vlx call-tracer <snapshot>` (supports filtering and machine-readable JSON export)
+- **CLI**: `vprof call-tracer <snapshot>` (supports filtering and machine-readable JSON export)
 - **Full guide**: [docs/call-tracer.md](call-tracer.md)
 
 ### 7.4 Complexity Analysis
@@ -388,7 +388,7 @@ Records individual ordered method entry/exit/exception events (including recursi
 Pairs per-call extracted argument sizes `n` (numeric arguments, array/string lengths, collection sizes, or expressions) with wall-clock execution durations, then buckets and fits candidate empirical models (`O(1)`, `O(log n)`, `O(n)`, `O(n log n)`, `O(n^2)`, `O(n^3)`) with R-squared and error metrics.
 
 - **Web UI**: `/s/:id/cpu/complexity` and `/s/:id/cpu/complexity/configs/new`
-- **CLI**: `vlx complexity <snapshot> --json`
+- **CLI**: `vprof complexity <snapshot> --json`
 - **Full guide**: [docs/complexity.md](complexity.md)
 
 ---
@@ -404,7 +404,7 @@ java -agentpath:./dist/libvlxagent.dylib=alloc=true,allocinterval=512k,heap=true
 
 - `heap=true` streams object reference edges to a disk-spilled external merge sort (default native memory budget `64 MB`, configurable via `VLX_HEAP_SPILL_BUDGET`) so dumping multi-GB heaps does not OOM the target JVM.
 - `heap.primitives=true` records array lengths, string hashes/samples, and collection sizes required by the Duplicate Strings, Empty Collections, and Sparse Arrays inspections.
-- **Parallel Dominator Tree**: Computed across CPU cores with bit-identical results to single-threaded execution (see [docs/engine-parallelism.md](engine-parallelism.md)). For very large heaps, precompute and cache the dominator index once via `vlx analyze ./mem.vlxsnap`.
+- **Parallel Dominator Tree**: Computed across CPU cores with bit-identical results to single-threaded execution (see [docs/engine-parallelism.md](engine-parallelism.md)). For very large heaps, precompute and cache the dominator index once via `vprof analyze ./mem.vlxsnap`.
 
 ### 8.2 Heap Walker & Selection Step Chains (`/s/:id/heap/walker`)
 
@@ -441,12 +441,12 @@ Built-in checks include:
 
 ### 8.5 Importing Existing HPROF, OpenJ9 PHD, and JFR Files
 
-Convert existing recordings into `.vlxsnap` to analyze them with the full `vlx-profiler` Web UI, CLI, comparison engine, and `vlx diagnose`:
+Convert existing recordings into `.vlxsnap` to analyze them with the full `vlx-profiler` Web UI, CLI, comparison engine, and `vprof diagnose`:
 
 ```bash
-./dist/vlx convert ./heap.hprof -o ./heap.vlxsnap
-./dist/vlx convert ./heap.phd -o ./openj9-heap.vlxsnap
-./dist/vlx convert ./recording.jfr -o ./jfr.vlxsnap
+./dist/vprof convert ./heap.hprof -o ./heap.vlxsnap
+./dist/vprof convert ./heap.phd -o ./openj9-heap.vlxsnap
+./dist/vprof convert ./recording.jfr -o ./jfr.vlxsnap
 ```
 
 See [docs/hprof-import.md](hprof-import.md) for details and option flags (`--oop-size`, `--no-class-refs`, `--no-orphan-roots`, `--sample-period-ms`).
@@ -458,7 +458,7 @@ See [docs/hprof-import.md](hprof-import.md) for details and option flags (`--oop
 - **Thread Timeline & Thread Dumps** (`/s/:id/threads`, `/s/:id/threads/dumps`): View per-thread states (`Runnable`, `Waiting`, `Blocked`, `Net I/O`, `File I/O`, `Inactive`), group identical stacks, and diff two thread dumps side-by-side.
 - **Virtual Threads**:
   - Enable `vthreadmount=true` to subscribe to HotSpot mount/unmount events, attribute mounted CPU samples to virtual threads instead of carrier threads, and measure mounted vs unmounted durations.
-  - Inspect via CLI: `vlx vthreads <snapshot> --sort mounted` (or `cpu`, `unmounted`, `mounts`).
+  - Inspect via CLI: `vprof vthreads <snapshot> --sort mounted` (or `cpu`, `unmounted`, `mounts`).
   - `maxvthreads=100000` bounds memory for high-churn virtual-thread workloads by folding overflow into a single aggregate bucket (`Virtual threads over limit (aggregated)`).
 - **Monitors & Deadlocks** (`/s/:id/monitors`): Enable `locks=true,monitorowner=true` to record blocked/waited monitor events, lock usage statistics grouped by monitor/class/thread, and visual deadlock cycle graphs.
 - **GC Activity** (`/s/:id/gc`): Records per-pause timestamps, durations, collector names, and pre/post-GC heap sizes (with automatic JVM uptime offset alignment).
@@ -497,7 +497,7 @@ java -agentpath:./dist/libvlxagent.dylib=cpu=true,probestack=0,output=./io.vlxsn
      -jar your-app.jar
 ```
 
-**Class Loading Probe** — enable via `-javaagent:vlx-agent.jar=classloading=true` to record first-time/cached/failed class load durations and class loader delegation hierarchy (`/s/:id/probes/class-loading`, `vlx probe-details`). See [docs/probe-details.md](probe-details.md).
+**Class Loading Probe** — enable via `-javaagent:vlx-agent.jar=classloading=true` to record first-time/cached/failed class load durations and class loader delegation hierarchy (`/s/:id/probes/class-loading`, `vprof probe-details`). See [docs/probe-details.md](probe-details.md).
 
 ### 10.2 Custom Probes
 
@@ -515,7 +515,7 @@ See [docs/custom-probes.md](custom-probes.md) and `examples/acme/README.md`.
 - **Cross-Thread (`asynctrace=callsite` or `asynctrace=all`)**: Links tasks across platform threads, virtual threads, Executors / `CompletableFuture`, `java.util.Timer`, AWT/Swing, SWT (`Display.asyncExec` / `syncExec`), and Kotlin Coroutines (including suspend/resume wait durations).
 - Correlate traces across two service snapshots in the Web UI (`/s/:id/trace`) or CLI:
   ```bash
-  ./dist/vlx trace service-a.vlxsnap service-b.vlxsnap
+  ./dist/vprof trace service-a.vlxsnap service-b.vlxsnap
   ```
 
 See [docs/request-tracing.md](request-tracing.md) for overhead and configuration details.
@@ -557,44 +557,44 @@ See [docs/triggers.md](triggers.md) for the complete trigger grammar and recipes
 
 ## 12. CLI Reference, Automated Diagnosis, Snapshot Comparison & Scriptable Export
 
-### 12.1 Automated Diagnosis (`vlx diagnose`)
+### 12.1 Automated Diagnosis (`vprof diagnose`)
 
 Runs lock contention, GC pressure, N+1 query, and thread-pool starvation detectors in one pass (add `--heap` for Leak Suspects and Heap Inspections):
 
 ```bash
-./dist/vlx diagnose ./app.vlxsnap
-./dist/vlx diagnose ./app.vlxsnap --heap
-./dist/vlx diagnose ./app.vlxsnap --thresholds
-./dist/vlx diagnose ./app.vlxsnap --set lock.minBlockedShare=0.10,nplusone.minCount=50
+./dist/vprof diagnose ./app.vlxsnap
+./dist/vprof diagnose ./app.vlxsnap --heap
+./dist/vprof diagnose ./app.vlxsnap --thresholds
+./dist/vprof diagnose ./app.vlxsnap --set lock.minBlockedShare=0.10,nplusone.minCount=50
 ```
 
 Each finding prints its exact decision threshold, concrete evidence, confidence level, and verification command.
 
-### 12.2 Snapshot Comparison (`vlx compare`)
+### 12.2 Snapshot Comparison (`vprof compare`)
 
 Compare two snapshots across CPU, allocations, heap objects, probes, or compare 3+ snapshots for telemetry trends:
 
 ```bash
-./dist/vlx compare before.vlxsnap after.vlxsnap --view hotspots
-./dist/vlx compare before.vlxsnap after.vlxsnap --view alloc-hotspots
-./dist/vlx compare before.vlxsnap after.vlxsnap --view objects
-./dist/vlx compare before.vlxsnap after.vlxsnap --view calltree --min 5ms
-./dist/vlx compare before.vlxsnap after.vlxsnap --view probe-hotspots --probe jdbc
-./dist/vlx compare before.vlxsnap after.vlxsnap --view probe-tree
-./dist/vlx compare v1.vlxsnap v2.vlxsnap v3.vlxsnap --view telemetry --measure max
+./dist/vprof compare before.vlxsnap after.vlxsnap --view hotspots
+./dist/vprof compare before.vlxsnap after.vlxsnap --view alloc-hotspots
+./dist/vprof compare before.vlxsnap after.vlxsnap --view objects
+./dist/vprof compare before.vlxsnap after.vlxsnap --view calltree --min 5ms
+./dist/vprof compare before.vlxsnap after.vlxsnap --view probe-hotspots --probe jdbc
+./dist/vprof compare before.vlxsnap after.vlxsnap --view probe-tree
+./dist/vprof compare v1.vlxsnap v2.vlxsnap v3.vlxsnap --view telemetry --measure max
 ```
 
-### 12.3 Scriptable Export (`vlx export`) & OTLP Profiles
+### 12.3 Scriptable Export (`vprof export`) & OTLP Profiles
 
 Export views directly for CI artifacts or observability platforms without starting a server:
 
 ```bash
-./dist/vlx export ./app.vlxsnap --view hotspots --format csv -o hotspots.csv
-./dist/vlx export ./app.vlxsnap --view hotspots --format html -o hotspots.html
-./dist/vlx export ./app.vlxsnap --view biggest-objects --format xml -o objects.xml
-./dist/vlx export ./app.vlxsnap --view flame --format svg -o flame.svg
-./dist/vlx export ./app.vlxsnap --view flame --format collapsed -o flame.txt
-./dist/vlx export ./app.vlxsnap --view otlp -o profile.otlp.pb
+./dist/vprof export ./app.vlxsnap --view hotspots --format csv -o hotspots.csv
+./dist/vprof export ./app.vlxsnap --view hotspots --format html -o hotspots.html
+./dist/vprof export ./app.vlxsnap --view biggest-objects --format xml -o objects.xml
+./dist/vprof export ./app.vlxsnap --view flame --format svg -o flame.svg
+./dist/vprof export ./app.vlxsnap --view flame --format collapsed -o flame.txt
+./dist/vprof export ./app.vlxsnap --view otlp -o profile.otlp.pb
 ```
 
 Exit codes: `0` success, `1` invalid usage, `2` unreadable snapshot, `3` view has no data, `4` output write error. See [docs/cli-export.md](cli-export.md).
@@ -704,7 +704,7 @@ AI coding agents can open `.vlxsnap` snapshots, call `diagnose`, query hot spots
 
 ### 15.1 Security Best Practices
 
-- Keep `vlx-server` and `--agent-host` bound to `127.0.0.1`. For remote profiling, use `vlx attach --host` (reverse SSH tunnel) or container/Pod `exec -i` relays rather than exposing port `19871` on external interfaces.
+- Keep `vlx-server` and `--agent-host` bound to `127.0.0.1`. For remote profiling, use `vprof attach --host` (reverse SSH tunnel) or container/Pod `exec -i` relays rather than exposing port `19871` on external interfaces.
 - Always pass live tokens via `token=@<file>` or `--token-file` with `0600` (POSIX) or owner-only ACL (Windows) permissions.
 - Pass `mbeanreadonly=true` on production targets when you only want read-only MBean inspection.
 - See [SECURITY.md](../SECURITY.md) for vulnerability reporting.
@@ -716,9 +716,9 @@ AI coding agents can open `.vlxsnap` snapshots, call `diagnose`, query hot spots
 | `Neither output= nor host= was specified` | Add `output=./app.vlxsnap`, `server=127.0.0.1:19871`, or a `saveSnapshot(...)` trigger. |
 | `instrfilter= was specified without mode=instrument` | Add `mode=instrument` when using `instrfilter=`. |
 | Recording toggle disabled in Live UI | The corresponding capability (`alloc=true`, `locks=true`, `exceptions=true`) was not enabled when the agent attached; restart/re-attach with that option enabled. |
-| `vlx attach` fails inside a container with `Permission denied` or `AgentLoadException` | Either `/tmp` is mounted `noexec` (check target executable temp dir) or the container is near its cgroup memory limit (>85% used); raise the container memory limit or free headroom before attaching. |
+| `vprof attach` fails inside a container with `Permission denied` or `AgentLoadException` | Either `/tmp` is mounted `noexec` (check target executable temp dir) or the container is near its cgroup memory limit (>85% used); raise the container memory limit or free headroom before attaching. |
 | Low sampling coverage in Signal mode | Check the Sampling Quality bar in CPU views; add `-XX:+DebugNonSafepoints` or compare against `sampler=jvmti`. |
-| Non-ASCII file paths fail on Linux/SSH/containers | Export `LANG=en_US.UTF-8` or `LANG=C.UTF-8` before launching the JVM or `vlx`. |
+| Non-ASCII file paths fail on Linux/SSH/containers | Export `LANG=en_US.UTF-8` or `LANG=C.UTF-8` before launching the JVM or `vprof`. |
 
 ### 15.3 Reference Documentation Index
 

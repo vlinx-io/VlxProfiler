@@ -117,10 +117,10 @@ final class ConvertCommand {
         System.out.println();
         System.out.println("Next steps:");
         if (r.cpuSamples > 0) {
-            System.out.println("  vlx hotspots " + out + "    CPU Hot Spots");
-            System.out.println("  vlx flame " + out + "       Flame Graph");
+            System.out.println("  vprof hotspots " + out + "    CPU Hot Spots");
+            System.out.println("  vprof flame " + out + "       Flame Graph");
         }
-        System.out.println("  vlx info " + out + "        Snapshot summary");
+        System.out.println("  vprof info " + out + "        Snapshot summary");
     }
 
     /** Lists imported JFR event types grouped by target snapshot section. */
@@ -253,8 +253,8 @@ final class ConvertCommand {
         }
         System.out.println();
         System.out.println("Next steps:");
-        System.out.println("  vlx heap " + out + "        Heap Walker analysis");
-        System.out.println("  vlx info " + out + "        Snapshot summary");
+        System.out.println("  vprof heap " + out + "        Heap Walker analysis");
+        System.out.println("  vprof info " + out + "        Snapshot summary");
     }
 
     // ---------------- PHD ----------------
@@ -289,8 +289,8 @@ final class ConvertCommand {
 
         System.out.println();
         System.out.println("Next steps:");
-        System.out.println("  vlx heap " + out + "        Heap Walker analysis");
-        System.out.println("  vlx info " + out + "        Snapshot summary");
+        System.out.println("  vprof heap " + out + "        Heap Walker analysis");
+        System.out.println("  vprof info " + out + "        Snapshot summary");
     }
 
     /**

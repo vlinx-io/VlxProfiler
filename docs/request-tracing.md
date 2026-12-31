@@ -2,7 +2,7 @@
 
 Created: 2026-08-31 18:40
 
-Updated: 2026-12-27 17:17
+Updated: 2026-12-31 15:52
 
 A request rarely runs to completion on a single thread inside a single process. It gets dispatched to thread pools and calls downstream services, leaving a profiler with a set of seemingly unrelated invocations. This document explains how `vlx` links those pieces back together, how much each approach captures, and where misattribution can occur.
 
@@ -29,9 +29,9 @@ With `trace=true` enabled, OkHttp and `java.net.http` requests are replaced at a
 After capturing a snapshot:
 
 ```bash
-vlx trace /tmp/app.vlxsnap                     # List traces in this snapshot
-vlx trace /tmp/app.vlxsnap --id <trace-id>     # Inspect all spans of one trace in this process
-vlx trace /tmp/front.vlxsnap /tmp/back.vlxsnap # Find traces present in both snapshots
+vprof trace /tmp/app.vlxsnap                     # List traces in this snapshot
+vprof trace /tmp/app.vlxsnap --id <trace-id>     # Inspect all spans of one trace in this process
+vprof trace /tmp/front.vlxsnap /tmp/back.vlxsnap # Find traces present in both snapshots
 ```
 
 In the web UI, open **Middleware -> Request Tracing**. When both snapshots are open, expanding a trace provides a direct link to jump to its matching spans in the other snapshot.

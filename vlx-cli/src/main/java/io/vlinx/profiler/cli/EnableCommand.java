@@ -97,11 +97,11 @@ final class EnableCommand {
             System.out.println();
             if (triggerCount > 0) {
                 System.out.println("Configured " + triggerCount + " trigger(s). Inspect controllable triggers with:");
-                System.out.println("  vlx control " + pid + " list");
+                System.out.println("  vprof control " + pid + " list");
             } else {
                 System.out.println("No triggers configured, so the snapshot will only be written on process exit.");
                 System.out.println("To save snapshots while the JVM is running, configure a save trigger "
-                        + "(see vlx enable --help).");
+                        + "(see vprof enable --help).");
             }
         } catch (Exception e) {
             System.err.println();
@@ -149,7 +149,7 @@ final class EnableCommand {
         System.out.println("""
                 Attach the profiling agent to a running JVM and record until process exit.
 
-                Usage: vlx enable <pid> [options]
+                Usage: vprof enable <pid> [options]
 
                 Options
                   --output <path>       Snapshot path on exit (default: ./vlx-<pid>.vlxsnap)
@@ -176,8 +176,8 @@ final class EnableCommand {
                 its time base and collectors, starting an independent recording segment.
 
                 Examples
-                  vlx enable 12345 --alloc --monitors
-                  vlx enable 12345 --trigger 'name=save;on=methodCall;method=vlx.control.save;do=saveSnapshot(<path>)'
+                  vprof enable 12345 --alloc --monitors
+                  vprof enable 12345 --trigger 'name=save;on=methodCall;method=vlx.control.save;do=saveSnapshot(<path>)'
                 """);
     }
 }

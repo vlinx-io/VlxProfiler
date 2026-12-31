@@ -132,9 +132,9 @@ public final class VlxCli {
 
     private static void printUsage() {
         System.out.println("""
-                vlx - JVM Profiler
+                vprof - VlxProfiler JVM Profiler CLI
 
-                Usage: vlx <command> [arguments]
+                Usage: vprof <command> [arguments]
 
                 Inspect Snapshots
                   info <snapshot>               Overview of recorded sections and event counts
@@ -249,31 +249,31 @@ public final class VlxCli {
                 Nothing needs to be pre-installed on the target: the native agent library and a tiny
                 attach helper are uploaded on demand and cleaned up afterwards using the target JVM's java.
 
-                Run 'vlx <command> --help' for detailed command help.
+                Run 'vprof <command> --help' for detailed command help.
 
                 Examples
-                  vlx convert heap.hprof
-                  vlx convert heap.20260903.phd -o app.vlxsnap
-                  vlx convert recording.jfr -o app.vlxsnap
-                  vlx attach 12345 --duration 1m --alloc --heap
-                  vlx attach 1234 --host deploy@box --duration 2m --pull
-                  vlx attach 1 --docker web-1 --pull ./web.vlxsnap
-                  vlx attach 1 --pod orders-7f9 --namespace prod --pull
-                  vlx attach 1234 --host deploy@box --server 127.0.0.1:19871 --token-file <token-file>
-                  vlx enable 12345 --alloc
-                  vlx control 12345 list
-                  vlx dump 12345 -o heap.hprof
-                  vlx analyze ./vlx-12345.vlxsnap
-                  vlx diagnose ./vlx-12345.vlxsnap
-                  vlx diagnose ./vlx-12345.vlxsnap --heap
-                  vlx hotspots ./vlx-12345.vlxsnap -n 20
-                  vlx flame ./vlx-12345.vlxsnap -o flame.txt
-                  vlx compare before.vlxsnap after.vlxsnap --view hotspots
-                  vlx compare v1.vlxsnap v2.vlxsnap v3.vlxsnap --view telemetry
-                  vlx compare before.vlxsnap after.vlxsnap --view probe-hotspots --probe jdbc
-                  vlx export ./vlx-12345.vlxsnap --view biggest-objects -o objects.csv
-                  vlx export ./vlx-12345.vlxsnap --view flame -o flame.svg
-                  vlx export ./vlx-12345.vlxsnap --view hotspots --format html -o hotspots.html
+                  vprof convert heap.hprof
+                  vprof convert heap.20260903.phd -o app.vlxsnap
+                  vprof convert recording.jfr -o app.vlxsnap
+                  vprof attach 12345 --duration 1m --alloc --heap
+                  vprof attach 1234 --host deploy@box --duration 2m --pull
+                  vprof attach 1 --docker web-1 --pull ./web.vlxsnap
+                  vprof attach 1 --pod orders-7f9 --namespace prod --pull
+                  vprof attach 1234 --host deploy@box --server 127.0.0.1:19871 --token-file <token-file>
+                  vprof enable 12345 --alloc
+                  vprof control 12345 list
+                  vprof dump 12345 -o heap.hprof
+                  vprof analyze ./vlx-12345.vlxsnap
+                  vprof diagnose ./vlx-12345.vlxsnap
+                  vprof diagnose ./vlx-12345.vlxsnap --heap
+                  vprof hotspots ./vlx-12345.vlxsnap -n 20
+                  vprof flame ./vlx-12345.vlxsnap -o flame.txt
+                  vprof compare before.vlxsnap after.vlxsnap --view hotspots
+                  vprof compare v1.vlxsnap v2.vlxsnap v3.vlxsnap --view telemetry
+                  vprof compare before.vlxsnap after.vlxsnap --view probe-hotspots --probe jdbc
+                  vprof export ./vlx-12345.vlxsnap --view biggest-objects -o objects.csv
+                  vprof export ./vlx-12345.vlxsnap --view flame -o flame.svg
+                  vprof export ./vlx-12345.vlxsnap --view hotspots --format html -o hotspots.html
                 """);
     }
 

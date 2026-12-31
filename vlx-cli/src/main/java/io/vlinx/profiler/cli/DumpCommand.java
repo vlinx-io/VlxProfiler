@@ -88,8 +88,8 @@ final class DumpCommand {
             System.out.println("Heap dump completed in " + millis + " ms, "
                     + VlxCli.humanBytes(size));
             System.out.println("Next steps:");
-            System.out.println("  vlx convert " + file);
-            System.out.println("  vlx heap " + stripExtension(file) + ".vlxsnap");
+            System.out.println("  vprof convert " + file);
+            System.out.println("  vprof heap " + stripExtension(file) + ".vlxsnap");
         } catch (Exception e) {
             System.err.println();
             System.err.println("Heap dump failed: " + describe(e));
@@ -127,22 +127,22 @@ final class DumpCommand {
         System.out.println("""
                 Capture an HPROF heap dump without loading the vlx native agent.
 
-                Usage: vlx dump <pid> [options]
+                Usage: vprof dump <pid> [options]
 
                 Options
                   -o, --output <path>   Output HPROF file path (default: ./heap-<pid>.hprof)
                   --all                 Include uncollected garbage objects (default: live objects only)
 
                 Produces a standard HPROF dump identical to jmap or jcmd.
-                Convert it with 'vlx convert' to analyze it with heap, export, or compare.
+                Convert it with 'vprof convert' to analyze it with heap, export, or compare.
 
                 By default only live objects are dumped, which triggers a Full GC first and may pause
                 large heaps for several seconds. Pass --all to skip the Full GC at the cost of
                 including unreachable objects awaiting collection.
 
                 Examples
-                  vlx dump 12345
-                  vlx dump 12345 -o /data/heap.hprof --all
+                  vprof dump 12345
+                  vprof dump 12345 -o /data/heap.hprof --all
                 """);
     }
 }

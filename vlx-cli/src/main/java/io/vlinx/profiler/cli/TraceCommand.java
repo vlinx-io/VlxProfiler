@@ -43,7 +43,7 @@ public final class TraceCommand {
             files.add(args[i]);
         }
         if (files.isEmpty()) {
-            System.err.println("Usage: vlx trace <snapshot> [-n limit] [--id <trace-id>]");
+            System.err.println("Usage: vprof trace <snapshot> [-n limit] [--id <trace-id>]");
             System.exit(1);
         }
         int limit = Integer.parseInt(VlxCli.option(args, "-n", "25"));

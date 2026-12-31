@@ -2,7 +2,7 @@
 
 Created: 2026-08-31 16:45
 
-Updated: 2026-12-27 17:15
+Updated: 2026-12-31 15:52
 
 In short: **instrumentation counts exact method invocation counts, whereas sampling cannot.** The trade-off is roughly 20 nanoseconds of overhead per instrumented call, so you must narrow the scope to your own code with a method filter first.
 
@@ -98,7 +98,7 @@ Explicit user rules take precedence: writing `profiled:org.springframework.web` 
 First-time instrumentation runs almost always start too wide—you know which package to inspect, but not which trivial helper inside it is called millions of times per second. The target slows to a crawl, and most of that method's recorded time is instrumentation overhead itself.
 
 ```
-vlx instrument a.vlxsnap --tune
+vprof instrument a.vlxsnap --tune
 ```
 
 Example output:
@@ -127,8 +127,8 @@ If a snapshot lacks `instrument.nanosPerCall`, `--tune` reports that it cannot m
 Both the Web UI and CLI share the Call Tree presentation with sampling, adding an **Invocations** column and labeling the data source as instrumentation rather than sampling.
 
 ```
-vlx instrument a.vlxsnap            # Methods sorted by invocation count
-vlx instrument a.vlxsnap --tune     # Suggestions for narrowing instrfilter
+vprof instrument a.vlxsnap            # Methods sorted by invocation count
+vprof instrument a.vlxsnap --tune     # Suggestions for narrowing instrfilter
 ```
 
 Server endpoints:

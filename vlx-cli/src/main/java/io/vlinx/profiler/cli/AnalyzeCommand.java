@@ -114,7 +114,7 @@ final class AnalyzeCommand {
             System.out.println("Cache file  " + DominatorTreeCache.fileOf(snapshot, options));
             System.out.println("Size        " + VlxCli.humanBytes(size));
             System.out.println();
-            System.out.println("Subsequent vlx heap, vlx export, and UI sessions will reuse this cache.");
+            System.out.println("Subsequent vprof heap, vprof export, and UI sessions will reuse this cache.");
         } else {
             // Failing to persist the cache does not invalidate the current run, but warn that future runs will recompute.
             System.out.println("Could not persist cache file; future openings will recompute the Dominator Tree "
@@ -126,7 +126,7 @@ final class AnalyzeCommand {
         System.out.println("""
                 Precompute and cache the Heap Walker Dominator Tree for a snapshot.
 
-                Usage: vlx analyze <snapshot> [options]
+                Usage: vprof analyze <snapshot> [options]
 
                 Options
                   --check                  Report cache status only without computing
@@ -140,9 +140,9 @@ final class AnalyzeCommand {
                 this command explicitly pre-warms the cache in CI or batch workflows.
 
                 Examples
-                  vlx analyze app.vlxsnap
-                  vlx analyze app.vlxsnap --check
-                  vlx analyze app.vlxsnap --strength all
+                  vprof analyze app.vlxsnap
+                  vprof analyze app.vlxsnap --check
+                  vprof analyze app.vlxsnap --strength all
                 """);
     }
 }

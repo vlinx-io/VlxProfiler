@@ -2,7 +2,7 @@
 
 Created: 2026-09-15 10:50
 
-Updated: 2026-09-15 15:40
+Updated: 2026-12-31 15:52
 
 This example is an online store order service with eight deliberate performance issues. Each issue has a single definitive root cause documented in the comments of its source file. You can trigger each scenario one by one, diagnose it with vlx-profiler first, then capture the same scenario with JProfiler to compare findings, workflow, and runtime overhead.
 
@@ -130,7 +130,7 @@ Below is where to look in each tool. The vlx page paths omit the leading `/s/<se
 
 ### lock: Lock Contention
 
-- vlx: `./run-vlx.zsh lock`. Terminal prints the `vlx diagnose` findings. Page: `monitors`.
+- vlx: `./run-vlx.zsh lock`. Terminal prints the `vprof diagnose` findings. Page: `monitors`.
 - JProfiler: JProfiler's inline offline profiling options do not include monitor recording, so this scenario uses GUI attach. Run `./run-jprofiler.zsh lock` and follow the on-screen instructions: choose Quick Attach, select the service process, enable Monitor recording, and inspect Monitors & locks → Locking history graph and Monitor usage statistics.
 - Expected finding: a single `java.lang.Class` lock (the `Inventory` class object) blocks almost all request threads at `Inventory.reserve`.
 
@@ -142,7 +142,7 @@ Below is where to look in each tool. The vlx page paths omit the leading `/s/<se
 
 ### nplusone: N+1 Queries
 
-- vlx: `./run-vlx.zsh nplusone`. Attaches the Java agent as well to enable the JDBC and HTTP Probes. Terminal prints the `vlx diagnose` findings. Page: `probes`.
+- vlx: `./run-vlx.zsh nplusone`. Attaches the Java agent as well to enable the JDBC and HTTP Probes. Terminal prints the `vprof diagnose` findings. Page: `probes`.
 - JProfiler: `./run-jprofiler.zsh nplusone`. Views: Databases → JDBC → Hot spots; JEE & Probes → HTTP server.
 - Expected finding: `select name from customer where id = ?` executes 50 times per `/orders/report` request.
 
@@ -154,13 +154,13 @@ Below is where to look in each tool. The vlx page paths omit the leading `/s/<se
 
 ### gc: GC Pressure
 
-- vlx: `./run-vlx.zsh gc`. Runs the service with a small 128 MB heap. Terminal prints the `vlx diagnose` findings. Pages: `gc`, `memory/hotspots`.
+- vlx: `./run-vlx.zsh gc`. Runs the service with a small 128 MB heap. Terminal prints the `vprof diagnose` findings. Pages: `gc`, `memory/hotspots`.
 - JProfiler: `./run-jprofiler.zsh gc`. Views: JVM probes → Garbage collector; Live memory → Allocation hot spots.
 - Expected finding: GC pause time accounts for a high fraction of capture duration, and allocation Hot Spots point to `ReportExporter.export`.
 
 ### starvation: Thread Pool Starvation
 
-- vlx: `./run-vlx.zsh starvation`. Configures a trigger that captures a Thread Dump every 2 seconds (starvation detection requires multiple dumps). Terminal prints the `vlx diagnose` findings. Pages: `threads`, `threads/dumps`.
+- vlx: `./run-vlx.zsh starvation`. Configures a trigger that captures a Thread Dump every 2 seconds (starvation detection requires multiple dumps). Terminal prints the `vprof diagnose` findings. Pages: `threads`, `threads/dumps`.
 - JProfiler: `./run-jprofiler.zsh starvation`. View: Threads → Thread history, checking the state of `order-pool` threads.
 - Expected finding: both `order-pool` threads are stuck waiting at `FutureTask.get`, and request throughput drops to near zero.
 
@@ -178,7 +178,7 @@ java -agentpath:../../dist/libvlxagent.dylib=cpu=true,output=$HOME/Temp/vlx-guid
 java -cp target/guide-shop.jar guide.LoadClient --scenario nplusone --seconds 30 --shutdown
 
 # Analyze
-../../dist/vlx diagnose ~/Temp/vlx-guide/manual.vlxsnap
+../../dist/vprof diagnose ~/Temp/vlx-guide/manual.vlxsnap
 ```
 
 To use JProfiler instead, replace the agent flags in Terminal 1 with:
@@ -239,7 +239,7 @@ JProfiler produced `.jps` snapshots for all seven scenarios that support offline
 
 ### Workflow Differences
 
-- **Diagnostic output**: `vlx diagnose` reports findings directly (issue category, method, SQL statement, HTTP endpoint); JProfiler provides interactive views from which you interpret Hot Spots, Call Tree, and probe data manually.
+- **Diagnostic output**: `vprof diagnose` reports findings directly (issue category, method, SQL statement, HTTP endpoint); JProfiler provides interactive views from which you interpret Hot Spots, Call Tree, and probe data manually.
 - **Monitors and deadlocks**: JProfiler's inline offline options do not include monitor recording, so `lock` and `deadlock` require attaching via the JProfiler GUI; vlx captures lock contention and deadlock cycles offline with `locks=true`.
 - **CLI export**: vlx CLI analysis requires no license; both `jpexport` and the JProfiler GUI require an active license.
 - **CPU Hot Spots on macOS**: vlx's default signal-based sampler on macOS can rank syscalls such as `SocketDispatcher.write0` artificially high (around half of samples in the `cpu` scenario), pushing `Pattern` methods below it. Switching to `sampler=jvmti` aligns Hot Spots ordering with actual CPU usage.

@@ -377,7 +377,7 @@ public final class VlxServerMain {
 
                 The agent channel listen address is independent of --host and always defaults to
                 loopback because connected agents transmit target process data and accept control
-                commands. To profile a process on a remote host, use vlx attach --host, which
+                commands. To profile a process on a remote host, use vprof attach --host, which
                 forwards the port over an SSH tunnel.
 
                 Pass server and token options when loading the native agent:

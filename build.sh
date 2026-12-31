@@ -297,13 +297,16 @@ build_java() {
     # Custom probe annotation JAR: referenced at compile time only, not required on the runtime classpath.
     collect_jar "$ROOT/vlx-probe-api/target" "vlx-probe-api-" "$DIST/vlx-probe-api.jar"
 
-    # Thin CLI wrapper script around vlx-cli.jar.
-    cat > "$DIST/vlx" <<'WRAPPER'
+    # Thin CLI wrapper scripts around vlx-cli.jar.
+    cat > "$DIST/vprof" <<'WRAPPER'
 #!/usr/bin/env bash
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 exec java -jar "$DIR/vlx-cli.jar" "$@"
 WRAPPER
-    chmod +x "$DIST/vlx"
+    chmod +x "$DIST/vprof"
+
+    printf '@echo off\r\njava -jar "%%~dp0vlx-cli.jar" %%*\r\n' > "$DIST/vprof.cmd"
+    rm -f "$DIST/vlx"
 
     info "Java modules written to dist/"
 }

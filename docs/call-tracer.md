@@ -31,11 +31,11 @@ API base path: `/api/sessions/{id}/cpu/call-tracer`.
 CLI queries and JSON export:
 
 ```bash
-vlx call-tracer app.vlxsnap --status
-vlx call-tracer app.vlxsnap --limit 100 --thread 42 --after 0
-vlx call-tracer app.vlxsnap --event 17
-vlx call-tracer app.vlxsnap --sort duration --direction desc --limit 100
-vlx call-tracer app.vlxsnap --package com.example --from 0 --to 500000000 --output events.json
+vprof call-tracer app.vlxsnap --status
+vprof call-tracer app.vlxsnap --limit 100 --thread 42 --after 0
+vprof call-tracer app.vlxsnap --event 17
+vprof call-tracer app.vlxsnap --sort duration --direction desc --limit 100
+vprof call-tracer app.vlxsnap --package com.example --from 0 --to 500000000 --output events.json
 ```
 
 Outputs include `version`, `timeUnit`, `generation`, cursor state, and truncation status; single-event inspection includes the call stack and pairing details. Paginated exports can iterate with `next` while preserving per-page statistics. The Web UI serves `/s/:id/cpu/call-tracer`, encoding the selected event and active filters in the URL.

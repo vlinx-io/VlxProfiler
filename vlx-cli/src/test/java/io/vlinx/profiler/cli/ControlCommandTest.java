@@ -33,7 +33,7 @@ class ControlCommandTest {
         assertTrue(result.out.contains("0     save              vlx.control.save"),
                 "Actual output:\n" + result.out);
         assertTrue(result.out.contains("1     stop              com.example.Ops.stop"));
-        assertTrue(result.out.contains("vlx control 4321 save"), "Expected next-step example command");
+        assertTrue(result.out.contains("vprof control 4321 save"), "Expected next-step example command");
     }
 
     @Test

@@ -58,11 +58,11 @@ final class InfoCommand {
             System.out.println();
             System.out.println("Suggested commands");
             if (reader.hasSection(VlxFormat.SECTION_CPU_SAMPLES)) {
-                System.out.println("  vlx hotspots " + path + "     CPU Hot Spots");
-                System.out.println("  vlx flame " + path + "        Flame Graph");
+                System.out.println("  vprof hotspots " + path + "     CPU Hot Spots");
+                System.out.println("  vprof flame " + path + "        Flame Graph");
             }
             if (reader.hasSection(VlxFormat.SECTION_HEAP_OBJECTS)) {
-                System.out.println("  vlx heap " + path + "         Heap Summary");
+                System.out.println("  vprof heap " + path + "         Heap Summary");
             }
         }
     }

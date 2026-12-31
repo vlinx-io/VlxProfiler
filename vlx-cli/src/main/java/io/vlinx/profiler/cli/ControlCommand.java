@@ -187,7 +187,7 @@ final class ControlCommand {
         }
         if (first != null && !first.isEmpty()) {
             out.println();
-            out.println("Run: vlx control " + pid + " " + first);
+            out.println("Run: vprof control " + pid + " " + first);
         }
     }
 
@@ -274,7 +274,7 @@ final class ControlCommand {
         System.out.println("""
                 Send a control command to a running profiled JVM (start, stop, or save snapshot).
 
-                Usage: vlx control <pid> [command] [options]
+                Usage: vprof control <pid> [command] [options]
 
                 Commands
                   list            List available control triggers in the target process (default)
@@ -288,11 +288,11 @@ final class ControlCommand {
                   whose short name is the target method name and whose action is startRecording,
                   stopRecording, saveSnapshot, or heapDump:
 
-                  vlx enable 12345 \\
+                  vprof enable 12345 \\
                       --trigger 'name=save;on=methodCall;method=vlx.control.save;do=saveSnapshot(<path>)' \\
                       --trigger 'name=stop;on=methodCall;method=vlx.control.stop;do=stopRecording'
-                  vlx control 12345 list
-                  vlx control 12345 save
+                  vprof control 12345 list
+                  vprof control 12345 save
 
                 Delivery Mechanism
                   Uses JVMTI dynamic attach to run a one-shot helper inside the target JVM without
@@ -302,9 +302,9 @@ final class ControlCommand {
                   is set; attach will fail if -XX:-EnableDynamicAgentLoading is enabled on the target JVM.
 
                 Examples
-                  vlx control 12345
-                  vlx control 12345 save
-                  vlx control 12345 --index 1
+                  vprof control 12345
+                  vprof control 12345 save
+                  vprof control 12345 --index 1
                 """);
     }
 }

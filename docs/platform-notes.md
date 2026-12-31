@@ -2,7 +2,7 @@
 
 - Created: 2026-08-20 18:20
 
-- Updated: 2026-12-27 17:10
+- Updated: 2026-12-31 15:52
 
 This document records **empirically measured** behavioral differences across macOS, Linux, and Windows rather than assumptions inferred from documentation. Each item notes how it was tested, and anything not yet measured is explicitly marked as unverified.
 
@@ -241,7 +241,7 @@ Note: `/proc/self/task/<tid>/stat` offers direct per-thread CPU time on Linux, w
 
 **Watch out for page size differences:** macOS ARM64 uses **16,384-byte** pages while Linux x86_64 uses **4,096-byte** pages. Hardcoding `* 4096` would underreport macOS RSS by 4x; always use `getpagesize()`.
 
-The Linux `#elif defined(__linux__)` heap-dump path was verified on `BigHeapApp` with `heap=true`: 177,227 objects, 20,456,433 references, 3,289 GC roots, 1,210 ms merge time, 0 out-of-bounds edges dropped, exit code 0; `vlx heap` parsed the snapshot and rendered both the class histogram and dominator tree cleanly.
+The Linux `#elif defined(__linux__)` heap-dump path was verified on `BigHeapApp` with `heap=true`: 177,227 objects, 20,456,433 references, 3,289 GC roots, 1,210 ms merge time, 0 out-of-bounds edges dropped, exit code 0; `vprof heap` parsed the snapshot and rendered both the class histogram and dominator tree cleanly.
 
 ## 10. macOS-Only Layer: Mach Exceptions
 

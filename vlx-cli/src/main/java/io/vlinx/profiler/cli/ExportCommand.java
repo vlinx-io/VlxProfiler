@@ -1004,7 +1004,7 @@ final class ExportCommand {
         err.println("""
                 Export a snapshot view to a file or stdout without starting a server or UI.
 
-                Usage: vlx export <snapshot> --view <view> [options]
+                Usage: vprof export <snapshot> --view <view> [options]
 
                 Views
                   biggest-objects    Top dominator objects ranked by retained size      CSV / XML / HTML
@@ -1043,13 +1043,13 @@ final class ExportCommand {
                 Exported data is written strictly to stdout; messages and summaries go to stderr.
 
                 Examples
-                  vlx export app.vlxsnap --view biggest-objects -o objects.csv
-                  vlx export app.vlxsnap --view flame -o flame.svg
-                  vlx export app.vlxsnap --view hotspots --format html -o hotspots.html
-                  vlx export app.vlxsnap --view hotspots --format xml -o hotspots.xml
-                  vlx export app.vlxsnap --view hotspots -n 50 | column -s, -t
-                  vlx export app.vlxsnap --view cpu-profile -o cpu.otlp.pb
-                  vlx export app.vlxsnap --view cpu-profile --format otlp-json -o cpu.otlp.json
+                  vprof export app.vlxsnap --view biggest-objects -o objects.csv
+                  vprof export app.vlxsnap --view flame -o flame.svg
+                  vprof export app.vlxsnap --view hotspots --format html -o hotspots.html
+                  vprof export app.vlxsnap --view hotspots --format xml -o hotspots.xml
+                  vprof export app.vlxsnap --view hotspots -n 50 | column -s, -t
+                  vprof export app.vlxsnap --view cpu-profile -o cpu.otlp.pb
+                  vprof export app.vlxsnap --view cpu-profile --format otlp-json -o cpu.otlp.json
                 """);
     }
 }

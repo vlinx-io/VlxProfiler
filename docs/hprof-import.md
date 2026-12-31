@@ -2,13 +2,13 @@
 
 Created: 2026-08-25 18:05
 
-Updated: 2026-12-27 17:14
+Updated: 2026-12-31 15:52
 
 vlx can directly analyze HPROF heap dumps exported by `jmap` and `jcmd` by converting them into vlx's native snapshot format first:
 
 ```
-vlx convert heap.hprof
-vlx heap heap.vlxsnap
+vprof convert heap.hprof
+vprof heap heap.vlxsnap
 ```
 
 The output is a standard `.vlxsnap` file containing only the heap sections. Dominator Tree, Class Histogram, Paths to GC Roots, Heap Walker, snapshot comparison—every feature that does not require CPU sampling works out of the box on the converted file.
@@ -24,7 +24,7 @@ Converting to `.vlxsnap` lets the entire analysis engine run unchanged, and the 
 ## Command
 
 ```
-vlx convert <hprof-file> [options]
+vprof convert <hprof-file> [options]
 
   -o <path>              Output file path (defaults to the same directory and stem with .vlxsnap)
   --oop-size <4|8>       In-heap object reference size in bytes (auto-detected by default)
@@ -82,9 +82,9 @@ Verified against live heaps: for a JVM reporting 240 MB of heap usage, the conve
 
 Capturing a snapshot via the vlx agent and exporting an HPROF dump via `jcmd` from the same process at the same moment yields consistent analysis conclusions (the top retainers are the same objects, with sizes differing only by activity between the two captures). Several differences stem from the HPROF format itself rather than bugs:
 
-- **HPROF contains no CPU samples, allocation samples, monitor events, or telemetries.** Converted snapshots contain heap data only, so commands like `vlx hotspots` and `vlx flame` have no data to display.
+- **HPROF contains no CPU samples, allocation samples, monitor events, or telemetries.** Converted snapshots contain heap data only, so commands like `vprof hotspots` and `vprof flame` have no data to display.
 - **Class counts differ.** JVMTI sees significantly more `java.lang.Class` instances than HPROF `CLASS_DUMP` records (e.g., 1,511 vs. 666 in testing); the extra entries are hidden classes (such as lambdas) and array classes.
-- **Class objects are labeled differently.** Under JVMTI, a class object's class is `java.lang.Class`; during HPROF conversion, vlx preserves the class's own name so `vlx heap` displays `DemoApp` directly instead of `java.lang.Class`, which is more informative when hunting leaks.
+- **Class objects are labeled differently.** Under JVMTI, a class object's class is `java.lang.Class`; during HPROF conversion, vlx preserves the class's own name so `vprof heap` displays `DemoApp` directly instead of `java.lang.Class`, which is more informative when hunting leaks.
 - **Edge counts differ.** JVMTI reports edges such as implemented interfaces and constant-pool references that have no HPROF record equivalent.
 - **A small number of HPROF edges point to objects missing from the dump.** This is standard JDK behavior: unmaterialized objects in the CDS archived heap are skipped by the JDK heap dumper even though other objects still reference them. In one 9 MB dump, 836 such edges originated from a single array. vlx drops dangling edges during conversion and reports the count on the command line.
 

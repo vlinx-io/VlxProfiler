@@ -97,7 +97,7 @@ final class DiagnoseCommand {
             System.out.println();
             System.out.printf("Total: %d conclusions, %d diagnostic groups skipped due to missing data.%n",
                     diagnostics.totalConclusions(), diagnostics.unavailableCount());
-            System.out.println("Thresholds can be overridden with: vlx diagnose <snapshot> --set key=value,key=value "
+            System.out.println("Thresholds can be overridden with: vprof diagnose <snapshot> --set key=value,key=value "
                     + "(run --thresholds to inspect keys and rationales).");
         }
     }
@@ -190,14 +190,14 @@ final class DiagnoseCommand {
             System.out.println("    Rationale: " + t.basis());
             System.out.println();
         }
-        System.out.println("Override example: vlx diagnose <snapshot> --set gc.maxPauseShare=0.03,lock.minEvents=50");
+        System.out.println("Override example: vprof diagnose <snapshot> --set gc.maxPauseShare=0.03,lock.minEvents=50");
     }
 
     private static void printUsage() {
         System.out.println("""
                 Run automated diagnostics on a snapshot and report findings with evidence.
 
-                Usage: vlx diagnose <snapshot> [options]
+                Usage: vprof diagnose <snapshot> [options]
 
                 Options
                   --heap                 Include heap analysis (Leak Suspects and Heap Inspections); slower on large heaps
@@ -217,10 +217,10 @@ final class DiagnoseCommand {
                 so findings can be independently verified.
 
                 Examples
-                  vlx diagnose app.vlxsnap
-                  vlx diagnose app.vlxsnap --heap
-                  vlx diagnose app.vlxsnap --set nplusone.minRepeats=10
-                  vlx diagnose app.vlxsnap --thresholds
+                  vprof diagnose app.vlxsnap
+                  vprof diagnose app.vlxsnap --heap
+                  vprof diagnose app.vlxsnap --set nplusone.minRepeats=10
+                  vprof diagnose app.vlxsnap --thresholds
                 """);
     }
 }
